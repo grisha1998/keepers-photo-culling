@@ -112,6 +112,15 @@ def swap(new, old):
             time.sleep(wait)
 
 
+def save(file, text):
+    """Writes a file of notes so that it is always whole: beside it first, and then in its place. It takes only text for a .json file, so it cannot touch a photo."""
+    if file.suffix != ".json":
+        raise ValueError(f"{file.name} is not a file of notes")
+    part = file.with_suffix(".part")
+    part.write_text(text, "utf-8")
+    swap(part, file)
+
+
 def window(url):
     """The window of the program. On a Mac the program Keepers is the window: it waits for the file open.json, and only without it the browser is opened."""
     if os.environ.get("KEEPERS_SHELL"):

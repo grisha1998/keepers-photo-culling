@@ -24,6 +24,8 @@ Click **Choose a folder**, pick your photos, and click **Start the scan**. Scann
 
 **Library** shows everything: a green frame is kept, a red frame is rejected. Click the badge in the corner of a photo to change it.
 
+**Too many photos, or too few?** Move the slider **How many to keep** at the top of the Library: left for fewer, right for more. What you decided yourself does not change.
+
 **Review** goes through the scenes one by one, the closest calls first. Each photo has its reason and its score.
 
 ![Two photos side by side: the sharp one is kept, the soft one is rejected](images/compare.jpg)

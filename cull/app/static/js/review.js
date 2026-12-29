@@ -166,7 +166,7 @@ export default async function review(root, id, [first, photo]) {
     if ($("dialog") || e.altKey || !scene || e.target.matches("input, select")) return;
     const k = e.key.toLowerCase(), i = scene.photos.indexOf(now), step = by => { const n = scene.photos[i + by]; if (n === undefined) return; if (mode === "two" && n === other) { const m = scene.photos[i + 2 * by]; if (m) pick(m); } else pick(n); };
     if (e.ctrlKey || e.metaKey) {
-      if (k === "z") { e.preventDefault(); const u = undo(); if (u) { const s = u.name ? c.of.get(u.name) : c.scene.get(u.number); if (s !== scene) { if (!list.includes(s)) list = ORDERS.all[1](); open(s, u.name); } else if (u.name) pick(u.name); } }
+      if (k === "z") { e.preventDefault(); const u = undo(); if (u?.kind === "amount") toast("Took back the last move of “How many to keep”."); else if (u) { const s = u.name ? c.of.get(u.name) : c.scene.get(u.number); if (s !== scene) { if (!list.includes(s)) list = ORDERS.all[1](); open(s, u.name); } else if (u.name) pick(u.name); } }
       return;
     }
     const stars = "012345".includes(k) && k.length === 1;

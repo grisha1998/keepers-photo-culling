@@ -128,7 +128,6 @@ If you open a folder that was scanned before and has new photos in it, Keepers a
 |---|---|
 | **Name in Keepers** | Changes the name on the screen. The real folder keeps its name |
 | **Prefer later shots** | For photographers who repeat a photo until it is right. Among photos that are about as good, the last one is kept. It is off unless you turn it on. Folders that you open from then on start the same way |
-| **Landscapes** | How many photos of one landscape are kept: **Fewer**, **Standard** or **More**. Of 16 photos of one place, that is about 3, 5 or 8. Folders that you open from then on start the same way |
 | **Remove from list** | Hides the folder. The photos are not touched. If you open the same folder again, its scan and your decisions are still there |
 | **Scan again** | Looks for new photos and decides again. Your own decisions stay |
 
@@ -170,6 +169,7 @@ The page shows the steps, the progress and the time that is left.
 | 12 | The badge in the corner | ✓ on green is kept, ✕ on red is rejected. **Click it to switch** |
 | 13 | **Close call** | The best photos of this scene have almost the same score. Your look matters most here |
 | 14 | **?** | The keyboard shortcuts |
+| 15 | **How many to keep** | A slider that keeps fewer or more photos of the whole folder. See below |
 
 On a photo you can also see:
 
@@ -179,6 +179,23 @@ On a photo you can also see:
 - **Stars**, if you gave any.
 
 A click on a photo opens it in Review. You can also work here with the keyboard alone: the arrow keys move the white frame from photo to photo, `P` keeps, `X` rejects, and `Enter` opens the scene.
+
+### How many to keep
+
+![Fewer photos: 17 of 43 are kept](images/slider.jpg)
+
+This slider sets how much of the folder stays. Move it to the left to keep fewer photos, and to the right to keep more. The frames and the numbers follow while you move it.
+
+- **The middle is what Keepers recommends.** A mark on the line shows where it is, and **Recommended** goes back to it.
+- **To the left**, scenes first give up the photos that they can do without: the weaker ones, and those that look like another one that stays. When every scene has one photo left, whole scenes are left out, beginning with those whose photos people usually like less. At the end about a tenth of the recommended photos is left. The line beside the slider tells how many scenes have no kept photo.
+- **To the right**, the best of the rejected photos come back. Near-duplicates, photos out of focus and birds with a hidden head never do.
+- **A move only adds photos, or only takes some away.** So you can move it back and forth without losing track of what you saw.
+- **Your own decisions do not change**, and neither do scenes that you approved. The line beside the slider tells how many photos that is.
+- `Ctrl+Z` takes back a move, like any other decision.
+
+Nothing happens to the files. The slider only decides what is kept and rejected, until you go to the Finish page.
+
+> A good way to work: first set the slider so that the number of photos feels right, and then go over the scenes in Review.
 
 ### By date
 
@@ -395,7 +412,7 @@ Keepers cannot know whether you have another copy of your photos. **Keep a backu
 | `Space` | Switch between keep and reject | Library, Review |
 | `U` | Go back to the software's choice | Library, Review |
 | `1` to `5` | Give stars to a kept photo. `0` removes them | Library, Review |
-| `Ctrl+Z` | Undo the last decision | Library, Review |
+| `Ctrl+Z` | Undo the last decision, or the last move of the slider | Library, Review |
 | `←` `→` | Previous or next photo | Library, Review |
 | `↑` `↓` | Move between rows | Library |
 | `Enter` | Open the photo in its scene | Library |
@@ -471,7 +488,7 @@ Flaws are checked against other photos with the same framing. In a crowd, people
 In a landscape almost every step gives a new framing, so the rule above would keep nearly everything. For photos of nature in which nobody poses, one more rule therefore applies: **only the best few photos of a place are kept, and they have to differ from each other.**
 
 - The first one is the photo with the highest score. Each of the next ones is chosen for being good and for showing something else: other light, another direction, another foreground.
-- The number grows slowly with the number of photos: about 5 out of 16, and about 14 out of 100. **Landscapes** in the folder options makes it smaller or larger.
+- The number grows slowly with the number of photos: about 5 out of 16, and about 14 out of 100. The slider **How many to keep** makes it smaller or larger.
 - A really different picture does not count against this number, and is kept.
 
 ### Birds
@@ -501,6 +518,15 @@ The score goes from 0 to 100, and every photo starts at 50. **It compares only p
 
 **Close call** appears when the gap between the last photo that stayed and the first that went out is smaller than about 5 points, or about 3 for birds. The choice really could have gone either way.
 
+### Fewer or more
+
+The rules above say what Keepers recommends: the middle of the slider **How many to keep**. For every other place on it, Keepers puts all the photos of the folder in one order.
+
+- **What goes first.** In each scene the photos are put in order by their score. The score is lowered by up to 20 points, the more a photo looks like one that stays, and it is lowered further for every photo that the scene already has. So a scene gives up its second view of the same thing before another scene gives up something different.
+- **Which scenes go first.** Scores compare only photos of one scene, so they say nothing here. Two other things count: how much people usually like such a picture, by two models that learned it from choices of people, and how many photos you took of it, because that says that it mattered to you. A scene that looks like another one that stays goes earlier. A photo that is alone in its scene and out of focus goes before everything else.
+- **What comes back.** Photos that were rejected because better ones of this place, this moment or this framing are kept, and photos with a flaw, such as closed eyes or something cut off. The best come first.
+- **Sets stay together.** The photos of an HDR set, a panorama or a focus stack are kept or left out as one.
+
 ---
 
 ## 11. Reasons and what they mean
@@ -511,9 +537,11 @@ The score goes from 0 to 100, and every photo starts at 50. **It compares only p
 | **Only photo of this scene** | There is nothing to compare it with. If it may be out of focus, the panel says so |
 | **Another strong moment** | A different moment from the other photos that were kept |
 | **Part of an HDR set / a panorama / a focus stack** | The photos of a set are always kept together |
+| **You chose to keep more photos** | The slider **How many to keep** is to the right of the middle. The panel says why the photo is rejected at the recommended amount |
 
 | Rejected | Meaning |
 |---|---|
+| **You chose to keep fewer photos** | The slider **How many to keep** is to the left of the middle. At the recommended amount the photo is kept. The panel names the photo that stays for this scene, or says that the whole scene was left out |
 | **Near-duplicate** | Almost the same picture as another one that is kept |
 | **A better photo has this framing** | Another photo with the same framing has a higher score |
 | **You kept another photo of this framing** | You chose another one, so this one is not needed |
@@ -562,6 +590,7 @@ Keepers saves work. It does not have your eye. These are the results of our test
 | Pairs of photos of people and places, against the choice of one photographer (264 pairs) | The same choice in 79%. What sharpness is worth next to light was set with 31 of these pairs |
 | Pairs of similar photos from a public dataset, two groups | The same choice as people in 70% and 84% |
 | 893 public scenes, two groups | The photo that people preferred was kept in 89% and 93%. A random choice that keeps as many gives 82% and 80% |
+| The slider **How many to keep** on the same scenes, halfway to the left | It keeps 44% of the photos, and the one that people preferred stays in 71% of the scenes. A random choice gives 55% |
 | Closed eyes, 600 public faces | 99% right |
 | Smile, 800 public faces | 90% right |
 
@@ -575,6 +604,7 @@ When Keepers chose differently, most of the time an almost identical photo staye
 - **Small things at the edge**, such as a hat or a bag, are not always found.
 - **A detail that makes a photo special** is something the program does not understand. It only knows how photos usually compare.
 - **Bird species** come from a list of 1,002 birds from all over the world. A bird that is not on the list gets a similar name or none. The names help to find photos. They are not a scientific identification.
+- **Far to the left of the slider, taste decides.** Which scene matters to you is something the program can only guess. In a test with the scenes of one photographer, the photos that it left out below the middle were hardly better chosen than by chance. Mark the photos that you must have as kept, and then move the slider: what you decided stays.
 - **Two scans are not exactly alike.** If you scan a large folder from the start again, a few decisions between nearly identical photos can change.
 - **Focus points** were tested on whole folders only with Canon, and on sample files with other makes.
 - **On a Mac** the program was tested on an M2 Pro computer in the cloud with a small folder of photos.

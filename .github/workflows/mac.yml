@@ -59,7 +59,7 @@ jobs:
           export PYTHONPATH="$HOME/Keepers trial/libraries" PYTHONDONTWRITEBYTECODE=1; py=/Applications/Keepers.app/Contents/Resources/python/bin/python3
           cp -cRn "$HOME/Keepers trial/models/." models/ || true
           mkdir -p tools; ln -s /Applications/Keepers.app/Contents/Resources/program/tools/exiftool tools/exiftool
-          for t in test_cull test_measures test_sets test_finding test_tool; do (cd cull; $py -X utf8 -m unittest $t > ../trial/$t.log 2>&1; echo "$t: $(tail -3 ../trial/$t.log | tr '\n' ' ')") & done
+          for t in test_cull test_measures test_sets test_finding test_tool test_amount; do (cd cull; $py -X utf8 -m unittest $t > ../trial/$t.log 2>&1; echo "$t: $(tail -3 ../trial/$t.log | tr '\n' ' ')") & done
           for t in test_app test_first test_update; do (cd cull/app; $py -X utf8 -m unittest $t > ../../trial/$t.log 2>&1; echo "$t: $(tail -3 ../../trial/$t.log | tr '\n' ' ')") & done; wait
           grep -h -A14 "^ERROR:\|^FAIL:" trial/test_*.log || true
           codesign --verify --strict --verbose=4 /Applications/Keepers.app 2>&1 | tail -5

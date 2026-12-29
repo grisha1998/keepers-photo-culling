@@ -6,6 +6,19 @@ import itertools
 import json
 import os
 import pathlib
+import time
+
+
+def note(file):
+    """What a small file of notes says; {} when there is none. On Windows it cannot be read in the moment in which a new one takes its place."""
+    for wait in (0.02, 0.05, 0.1, 0.3, 1, None):
+        try:
+            return json.loads(file.read_text("utf-8")) if file.exists() else {}
+        except PermissionError:
+            if wait is None:
+                raise
+            time.sleep(wait)
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]         # the program
 HOME = pathlib.Path(os.environ.get("KEEPERS_HOME") or ROOT)  # what it keeps on this computer: models, tools and collections; an installed program has them beside it
@@ -14,7 +27,7 @@ TOOLS = pathlib.Path(os.environ.get("KEEPERS_BASE") or ROOT) / "tools"       # a
 MAIN = HOME / "cull/data"                                 # the first collection, from before there were others
 DATA = pathlib.Path(os.environ.get("CULL_DATA") or MAIN)
 CACHE = HOME / "cull/cache" if DATA == MAIN else DATA / "cache"
-_project = json.loads((DATA / "project.json").read_text("utf-8")) if (DATA / "project.json").exists() else {}
+_project = note(DATA / "project.json")
 SRC = pathlib.Path(_project.get("source", DATA))
 LATER = float(_project.get("later", DATA == MAIN))      # for a photographer who goes on until it comes out right, later is better; not everybody does, so it can be chosen for each folder
 LABELS = HOME / "labels.csv" if DATA == MAIN else DATA / "labels.csv"      # what was said about photos outside the program
@@ -27,19 +40,8 @@ def ours(file):
     return ROOT / "models" / file
 
 
-LANDSCAPES = dict(fewer=0.6, standard=1.0, more=1.7)      # how many photos of a landscape are kept, see decide.py; chosen for each folder
-
-
-def many(info):
-    """What was chosen for a folder: one of the words above."""
-    return info["landscapes"] if info.get("landscapes") in LANDSCAPES else "standard"
-
-
-FEW = LANDSCAPES[many(_project)]
-
-
 def settings():
-    """What the user chose for the whole program: {"updates": whether to look for new versions}, and with what new folders start: {"later": "Prefer later shots", "landscapes": how many to keep}"""
+    """What the user chose for the whole program: {"updates": whether to look for new versions}, and with what new folders start: {"later": "Prefer later shots"}"""
     f = HOME / "settings.json"
     return dict(later=(MAIN / "project.json").exists(), updates=True) | (json.loads(f.read_text("utf-8")) if f.exists() else {})
 

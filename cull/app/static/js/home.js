@@ -44,15 +44,13 @@ function card(p, again) {
 }
 async function options(p, redraw) {
   const name = el("input", {value: p.title, maxLength: 80, "aria-label": "Name"}), later = el("input", {type: "checkbox", checked: p.later});
-  const many = el("select", {"aria-label": "Landscape photos to keep"}, [["fewer", "Fewer"], ["standard", "Standard"], ["more", "More"]].map(([v, t]) => el("option", {value: v, selected: v === p.landscapes}, t)));
   const v = await dialog({title: "Folder options", body: [el("label.field", {}, "Name in Keepers", name),
-    el("label.field", {}, "Landscapes", el("div", {}, many, el("small.dim", {}, "How many photos to keep of each landscape. Of 16 photos of one place, about 3, 5 or 8. Buildings, people and birds are not affected."))),
     el("label.bin", {}, later, el("span", {}, el("strong", {}, "Prefer later shots"), el("small", {}, "For photographers who repeat a photo until it is right: among photos that are about as good, the last one is kept. Folders that you open from now on start the same way."))),
     el("p.dim", {}, "“Remove from list” does not touch your photos. If you open the same folder again, its scan and your decisions are still here.")],
     buttons: [{text: "Remove from list", value: "hide"}, ...(p.scan.state === "ready" ? [{text: "Scan again", value: "scan", disabled: !p.online}] : []), {text: "Save", kind: "main", value: "name"}]});
   if (!v) return;
   if (v === "scan") return again(p.id).catch(e => toast(e.message));
-  try { const r = await post(`/api/title/${p.id}`, v === "hide" ? {hidden: true} : {title: name.value, later: later.checked, landscapes: many.value}); if (r.again) go("scan", p.id); else redraw(); } catch (e) { toast(e.message); }
+  try { const r = await post(`/api/title/${p.id}`, v === "hide" ? {hidden: true} : {title: name.value, later: later.checked}); if (r.again) go("scan", p.id); else redraw(); } catch (e) { toast(e.message); }
 }
 
 export default async function home(root) {

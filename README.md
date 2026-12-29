@@ -18,6 +18,7 @@ You come home from a trip with two thousand photos, and most of them are five ve
 - **Finds what matters in each photo**: people, faces, eyes, birds, what is in focus, and what the edge of the photo cuts.
 - **Compares photos of the same scene**: sharpness where it counts, closed eyes, a stranger's face at the edge, light, composition, and what people usually prefer.
 - **Decides everything, and hides nothing.** Every photo gets a decision, a reason and a score. Tight decisions are marked **Close call** and come first for review.
+- **Keeps as many as you want.** One slider for the whole folder, from only the very best to almost everything.
 - **Handles birds and wildlife**: long bursts, one best photo for each moment, and the names of 1,002 species.
 - **Keeps sets together**: HDR brackets, panoramas and focus stacks are recognised, kept whole, and merged.
 - **Finds photos by words**, by face, by bird or by date.
@@ -51,8 +52,9 @@ Step by step, with pictures: [Installing Keepers](docs/USER_GUIDE.md#2-installin
 ## Use
 
 1. **Choose a folder** and start the scan. A thousand photos take roughly 20 minutes with an RTX 3070.
-2. Go over the scenes in **Review**. `P` keeps, `X` rejects, `Enter` approves and goes on.
-3. On **Finish**, choose where the kept photos go and what happens to the rest. The first time, choose **Copy** and **A separate folder**: nothing is deleted.
+2. Set **How many to keep** with the slider in the Library, if you want fewer or more than recommended.
+3. Go over the scenes in **Review**. `P` keeps, `X` rejects, `Enter` approves and goes on.
+4. On **Finish**, choose where the kept photos go and what happens to the rest. The first time, choose **Copy** and **A separate folder**: nothing is deleted.
 
 ## Good to know
 

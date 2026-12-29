@@ -108,7 +108,7 @@ def facts(project):
             t[keep][1] += s
             t["names"].add(pathlib.PurePath(rel).suffix[1:].upper())
     return dict(online=project.online, source=str(source), aside=str(aside_for(source)), bin=bin_of(source) if project.online else None, runs=end["runs"],
-                joined=[j["kind"] for j in project.joined.values() if pathlib.Path(j["file"]).exists()], kinds={k: t | dict(names=sorted(t["names"])) for k, t in sorted(kinds.items())})
+                joined=[j["kind"] for j in project.merges()], kinds={k: t | dict(names=sorted(t["names"])) for k, t in sorted(kinds.items())})
 
 
 def plan(project, options):
@@ -189,7 +189,7 @@ def plan(project, options):
                 steps.append(["label", json.dumps(said(n, keep)), str(f.with_suffix(".xmp")), 0, n, "xmp"])
         count["saved"] += saved
         count["removed"] += removed and not keep
-    merged = [j for j in project.joined.values() if pathlib.Path(j["file"]).exists()] if o.get("joined") and to else []
+    merged = project.merges() if o.get("joined") and to else []
     for j in merged:
         first = project.rows[j["photos"][0]]
         folder = ARRANGE[o["arrange"]](first["time"][:10], f"Scene {project.scene_of[first['name']]:03}")

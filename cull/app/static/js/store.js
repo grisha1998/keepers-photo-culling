@@ -35,20 +35,41 @@ export function files(name) {
 }
 
 // ---------- deciding
+/** The software's choice about a photo where the slider is now: [kept?, why, the better photo]. In a scene that the user approved, what is recommended. */
+const choice = p => p.sealed || p.at === null || (p.at <= project.amount) === p.plain[0] ? p.plain : p.other;
+/** Works out again what stands about a photo. */
+function settle(p) {
+  p.ours = choice(p); p.mine = p.own || p.sealed;
+  if (!p.mine && !p.gone) p.keep = p.ours[0];
+  p.changed = p.mine && p.keep !== p.ours[0];
+}
 function apply(e) {
   const c = project;
+  if (e.kind === "amount") return slide(e.amount);
   if (e.kind === "photo") {
     const p = c.photo.get(e.name);
     if (!p) return [];
-    p.mine = e.keep !== null; p.keep = e.keep ?? p.ours[0]; p.changed = p.keep !== p.ours[0]; p.stars = p.keep ? e.stars : null;
+    p.own = e.keep !== null; if (p.own) p.keep = e.keep; else p.sealed = false;
+    settle(p); p.stars = p.keep ? e.stars : null;
     return [e.name];
   }
   const s = c.scene.get(e.number);
   if (!s) return [];
   s.done = e.done;
-  if (e.done) for (const n of s.photos) c.photo.get(n).mine = true;
+  for (const p of s.photos.map(n => c.photo.get(n))) { p.sealed = e.done; settle(p); }
   return s.photos;
 }
+/** Puts the slider "How many to keep" at n, on the screen only. What the user decided stays. Returns the photos that this changed. */
+function slide(n) {
+  const c = project;
+  c.amount = n;
+  const moved = c.photos.filter(p => choice(p) !== p.ours);
+  moved.forEach(settle);
+  return moved.map(p => p.name);
+}
+/** The same while it is being dragged; keepAmount saves it. */
+export function tryAmount(n) { tell(slide(n)); }
+export function keepAmount(n, before) { send({kind: "amount", amount: n}); project.steps.push({kind: "amount", amount: before}); }
 function send(e) {
   const c = project, full = {id: crypto.randomUUID(), ...e};
   c.queue.push(full); localStorage.setItem(`queue:${c.id}`, JSON.stringify(c.queue));

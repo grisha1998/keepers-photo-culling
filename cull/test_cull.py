@@ -1,6 +1,7 @@
 """Fast checks that need no photos: the sharpness measure, scene rules and the safety rules of the decision."""
 import pathlib
 import re
+import tempfile
 import unittest
 from unittest import mock
 
@@ -9,6 +10,7 @@ import numpy as np
 
 import align
 import decide
+import system
 from sharp import sigma
 
 
@@ -474,6 +476,16 @@ class Safety(unittest.TestCase):
             if not f.name.startswith("test_"):
                 text = f.read_text(encoding="utf-8")
                 self.assertIsNone(re.search(r"unlink|rmtree|os\.remove|shutil|\.swap\(|\.rename|H:/", text), f.name)
+
+    def test_what_is_saved_is_never_a_photo(self):
+        with tempfile.TemporaryDirectory() as d:
+            photo, notes = pathlib.Path(d, "IMG_1.JPG"), pathlib.Path(d, "notes.json")
+            photo.write_bytes(b"photo")
+            with self.assertRaises(ValueError):
+                system.save(photo, "{}")
+            system.save(notes, "{}")
+            system.save(notes, '{"a": 1}')
+            self.assertEqual({f.name: f.read_bytes() for f in pathlib.Path(d).iterdir()}, {"IMG_1.JPG": b"photo", "notes.json": b'{"a": 1}'})
 
 
 if __name__ == "__main__":

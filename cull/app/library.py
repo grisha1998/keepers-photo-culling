@@ -1,10 +1,12 @@
 """One collection of photos as the program shows it: what the software decided (data/catalog.json, made by describe.py) and what the user decided
 (data/review.jsonl). Nothing here changes a photo."""
 import json
+import logging
 import pathlib
 import threading
 import zlib
 
+import amount
 import cull
 import meta
 import place
@@ -60,23 +62,55 @@ class Project:
                 self.rows, self.scenes, self.joined = {r["name"]: r for r in c["photos"]}, {s["number"]: s for s in c["scenes"]}, {j["name"]: j for j in c["joined"]}
                 self.persons = c.get("persons") or []
                 self.scene_of = {n: s["number"] for s in c["scenes"] for n in s["photos"]}
-                self.made, self.read = c.get("made", ""), now
+                self.made, self.order, self.read = c.get("made", ""), self.places(now), now
+            self.amount, gone = self.wanted(), self.finished()["gone"]
+            self.gone = {n for n in gone if n in self.rows and set(gone[n]) >= set(self.files(n))}
             return self
+
+    def places(self, now):
+        """Where on the slider "How many to keep" each photo comes in (amount.py); worked out here for a folder that was scanned before there was one."""
+        file = self.data / "order.json"
+        try:
+            if file.exists() and file.stat().st_mtime_ns >= now:
+                return json.loads(file.read_text("utf-8"))
+            return amount.write(self.data)
+        except Exception:                                 # without it the folder is as it was: only the slider is not there
+            logging.exception("no slider for %s", self.data)
+            return {}
+
+    def wanted(self):
+        """Where the user put the slider for this folder."""
+        n = self.info.get("amount")
+        return n if type(n) is int and 0 <= n <= amount.END else amount.MIDDLE
 
     # ---------- what stands about a photo
     def software(self, r):
-        """[kept?, why, the better photo]: the software's own choice, also where the user has decided since."""
-        return r["auto"] if r["final"] is None or r["final"][1] == "user" else r["final"]
+        """[kept?, why, the better photo]: the software's own choice where the slider is now, also where the user has decided since."""
+        base, (at, other) = amount.software(r), self.order.get(r["name"], (None, None))
+        return base if at is None or (at <= self.amount) == base[0] else other
+
+    def alone(self, r):
+        """Whether the photo is kept where the user did not decide. One that the last page removed is not there any more, wherever the slider is put."""
+        return self.software(r)[0] and r["name"] not in self.gone
 
     def choice(self, name):
         """(kept?, by the user?)"""
         r, of = self.rows[name], self.review
         if name in of.picks:
-            return (self.software(r)[0], False) if of.picks[name] is None else (of.picks[name], True)
+            return (self.alone(r), False) if of.picks[name] is None else (of.picks[name], True)
         scene = of.scenes.get(self.scene_of[name], {})
         if name in scene:
             return scene[name], True
-        return (r["said"], True) if r["said"] is not None else (self.software(r)[0], False)
+        return (r["said"], True) if r["said"] is not None else (self.alone(r), False)
+
+    def own(self, name):
+        """Whether the user decided about this photo itself, and not only about its whole scene."""
+        return self.review.picks.get(name, self.rows[name]["said"]) is not None
+
+    def sealed(self, name):
+        """Whether the photo is part of a scene that the user went over: the slider does not reach it, and it is compared with what is recommended."""
+        scene = self.scene_of[name]
+        return self.review.picks.get(name, True) is not None and (name in self.review.scenes.get(scene, {}) or self.done(self.scenes[scene]))
 
     def asks(self, s):
         """Whether a scene is worth going over: a single photo that is in focus is not."""
@@ -99,20 +133,21 @@ class Project:
         end = self.end[1]
         return end | dict(gone={}, moved={}) if end["runs"] and getattr(self, "made", "") > end["runs"][-1]["at"] else end      # scanned again since: what is listed is there
 
-    def light(self, name, gone=()):
+    def light(self, name):
         r = self.rows[name]
         keep, mine = self.choice(name)
-        ours = self.software(r)
-        return dict(name=name, w=r["w"], h=r["h"], time=r["time"], type=r["type"], keep=keep, mine=mine, changed=keep != ours[0], ours=ours, better=r["twin"], score=r["score"],
+        plain, sealed, (at, other) = amount.software(r), self.sealed(name), self.order.get(name, (None, None))
+        ours = plain if sealed else self.software(r)
+        return dict(name=name, w=r["w"], h=r["h"], time=r["time"], type=r["type"], keep=keep, mine=mine, own=self.own(name), sealed=sealed, changed=mine and keep != ours[0], ours=ours, plain=plain, at=at, other=other, better=r["twin"], score=r["score"],
                     stars=self.review.stars.get(name) or (r["stars"] if keep else None), focus=r["focus"][0], chosen=bool(r["final"] and r["final"][1] == "user"), set=r["set"] and r["set"]["kind"], kinds=r.get("kinds") or [], formats=[*(["JPG"] if r["file"] else []), *([pathlib.PurePath(r["raw"]).suffix[1:].upper()] if r["raw"] else [])],
-                    gone=name in gone and set(gone[name]) >= set(self.files(name)))
+                    gone=name in self.gone)
 
     def catalog(self):
         """All that the lists need. The details of a photo come one by one (detail)."""
         self.load()
         end = self.finished()
         return dict(id=self.id, title=self.info["title"], source=str(self.source), online=self.online, runs=[{k: v for k, v in r.items() if k != "log"} for r in end["runs"]],
-                    photos=[self.light(n, end["gone"]) for n in self.rows],
+                    amount=self.amount if self.order else None, photos=[self.light(n) for n in self.rows],
                     scenes=[dict(number=s["number"], sure=s["sure"], unsure=s["unsure"], photos=s["photos"], asks=self.asks(s), done=self.done(s), again=s.get("again") or []) for s in self.scenes.values()],
                     persons=[p["photos"] for p in self.persons],
                     joined=[{k: j[k] for k in ("name", "kind", "photos", "w", "h")} for j in self.joined.values()])
@@ -187,6 +222,11 @@ class Project:
                 previews.face(self.picture("view", name), [x0 / self.rows[name]["w"], y0 / self.rows[name]["h"], x1 / self.rows[name]["w"], y1 / self.rows[name]["h"]], out)
         return out
 
+    def merges(self):
+        """The joined pictures to save: not those of a set that the slider left out."""
+        left_out = lambda j: all(n in self.rows and not self.choice(n)[0] and self.software(self.rows[n])[1] in amount.LEFT for n in j["photos"])
+        return [j for j in self.joined.values() if pathlib.Path(j["file"]).exists() and not left_out(j)]
+
     def merged(self, size, name):
         file = pathlib.Path(self.joined[name]["file"])
         with self.lock:
@@ -208,5 +248,8 @@ class Project:
                 need(s and isinstance(e.get("done"), bool))
                 kept = {n: self.choice(n)[0] for n in s["photos"]} if e["done"] else None
                 self.review.add(dict(id=e["id"], kind="scene", number=s["number"], kept=kept, was={n: self.software(self.rows[n])[0] for n in s["photos"]}))
+            elif e.get("kind") == "amount":               # where the slider stands is a setting of the folder, not a decision about photos
+                need(type(e.get("amount")) is int and 0 <= e["amount"] <= amount.END)
+                cull.note(self.data, amount=e["amount"])
             else:
                 need(False)

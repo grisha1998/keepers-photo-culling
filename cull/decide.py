@@ -19,6 +19,7 @@ import re
 import cv2
 import numpy as np
 
+import amount
 import place
 
 DATA = place.DATA
@@ -73,7 +74,7 @@ UNSURE = 0.5                  # a choice by a smaller margin than this may as we
 # landscapes: the photographer stays at a place for a long time and takes a photo now and then, each a little different. All of them are one scene, and of
 # each scene the best few that differ from each other are kept: of 4 photos 2, of 16 photos 5, of 100 photos 14 (FEW times their number to the power of GROWS)
 LINGER, PLACE = 1200, 0.76    # seconds from one photo of a place to the next, and how alike their fingerprints are (99.7% of the photos of other places: less)
-FEW, GROWS, CLOSE, OTHER = 0.9 * place.FEW, 0.6, 0.93, 0.60      # alike from CLOSE on: one of the two is enough. Below OTHER it is another picture, and does not count against the number
+FEW, GROWS, CLOSE, OTHER = 0.9, 0.6, 0.93, 0.60      # alike from CLOSE on: one of the two is enough. Below OTHER it is another picture, and does not count against the number
 PULL = 2.0                    # points of the rank that a photo loses for being just as alike as is allowed to one that is kept already
 BRACKET = (3, 0.02)           # photos of one exposure bracket: seconds from one to the next, and how far the camera may have moved, as a share of the frame
 SALVO = (0.2, 0.6)            # three photos taken by one press: seconds from one to the next, and stops between their exposures. A camera's HDR mode does this and leaves no mark
@@ -129,22 +130,14 @@ def load():
     z = np.load(DATA / "vectors.npz")
     vector = dict(zip(z["names"].tolist(), z["vectors"]))
     with np.load(place.ours("clip/nature.npz")) as k:     # learned from public photos: is this a landscape, or nature without buildings
-        nature, usual = dict(zip(z["names"].tolist(), (z["vectors"] @ k["v"] + k["b"] > 0).tolist())), k["mean"]
-    taste, seen, liked, shows = {}, {}, {}, {}
+        nature = dict(zip(z["names"].tolist(), (z["vectors"] @ k["v"] + k["b"] > 0).tolist()))
+    taste, liked, (seen, shows) = {}, {}, amount.looks(DATA)      # what the photo shows, beside the average photo of the collection and beside that of many public photos
     if (DATA / "taste.npz").exists():
         t = np.load(DATA / "taste.npz")
         taste = dict(zip(t["names"].tolist(), t["taste"].tolist()))
     if (DATA / "tree.npz").exists():
         t = np.load(DATA / "tree.npz")
         liked = dict(zip(t["names"].tolist(), t["tree"].tolist()))
-    if (DATA / "embed_siglip.npz").exists():              # what the photo shows, compared with the average photo of the collection
-        e = np.load(DATA / "embed_siglip.npz")
-        v = e["whole"][:, 1].astype(np.float32)
-        # the same beside the average of many public photos: in a folder that holds one place alone, its own average hides how alike the photos are
-        w = v / np.linalg.norm(v, axis=1, keepdims=True) - usual
-        shows = dict(zip(e["names"].tolist(), w / np.linalg.norm(w, axis=1, keepdims=True)))
-        v -= v.mean(0)
-        seen = dict(zip(e["names"].tolist(), v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-6)))
     lost = json.loads((DATA / "burnt.json").read_text("utf-8")) if (DATA / "burnt.json").exists() else {}
     front = {r["name"]: r["front"] for r in lines("depth.jsonl")} if (DATA / "depth.jsonl").exists() else {}
     turn = {r["name"]: (r["turn"], max(r["unsure"], 0.3)) for r in lines("horizon.jsonl")} if (DATA / "horizon.jsonl").exists() else {}

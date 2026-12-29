@@ -229,6 +229,95 @@ class Library(Folder):
         self.assertEqual(self.p.picture("full", "A"), copy)
 
 
+class Slider(Folder):
+    """How many to keep. In the made-up folder A stays longest, then D, then C; B comes back before E."""
+    def slide(self, n, i=[0]):
+        i[0] += 1
+        self.p.decide(dict(id=f"decision-s{i[0]}", kind="amount", amount=n))
+        return self.look()
+
+    def look(self, p=None):
+        c = (p or self.p).catalog()
+        return "".join(r["name"] for r in c["photos"] if r["keep"])
+
+    def test_it_adds_and_takes_away(self):
+        self.assertEqual((self.p.catalog()["amount"], self.look()), (50, "ACD"))
+        self.assertEqual([self.slide(n) for n in (0, 25, 50, 75, 100)], ["A", "AD", "ACD", "ABCD", "ABCDE"])
+        self.slide(25)
+        again = library.Project(self.data)                # as after a restart
+        self.assertEqual((again.catalog()["amount"], self.look(again), again.summary()["kept"]), (25, "AD", 2))
+        self.assertFalse((self.data / "review.jsonl").exists())      # a setting, and not a decision about photos
+
+    def test_it_says_why(self):
+        self.slide(0)
+        ours = lambda: {r["name"]: r["ours"] for r in self.p.catalog()["photos"]}
+        self.assertEqual((ours()["C"], ours()["A"], ours()["B"]), ([False, "scene", None], [True, "best", None], [False, "view", "A"]))
+        self.slide(100)
+        self.assertEqual((ours()["B"], ours()["A"]), ([True, "more", None], [True, "best", None]))
+
+    def test_what_the_user_decided_stays(self):
+        self.pick("C", True)
+        self.pick("A", False)
+        self.p.decide(dict(id="decision-s-3", kind="scene", number=3, done=True))
+        for at, want in ((0, "CD"), (50, "CD"), (100, "BCD")):
+            self.assertEqual(self.slide(at), want)
+        r = {r["name"]: r for r in self.p.catalog()["photos"]}
+        self.assertEqual((r["D"]["mine"], r["D"]["changed"], r["E"]["ours"]), (True, False, [False, "view", "A"]))      # an approved scene is compared with what is recommended
+        self.slide(0)
+        self.p.decide(dict(id="decision-s-4", kind="scene", number=3, done=False))
+        self.assertEqual(self.look(), "C")                # opened again, the slider reaches it
+        self.pick("C", None)
+        self.assertEqual(self.look(), "")
+
+    def test_only_a_place_on_the_slider_is_taken(self):
+        for bad in (-1, 101, 50.5, "50", True, None):
+            with self.assertRaises(ValueError):
+                self.p.decide(dict(id="decision-s-5", kind="amount", amount=bad))
+        for bad in (-1, 1000, "x", True, None):
+            cull.note(self.data, amount=bad)
+            self.assertEqual(library.Project(self.data).catalog()["amount"], 50)
+
+    def test_a_folder_from_before_there_was_a_slider(self):
+        (self.data / "order.json").unlink()
+        p = library.Project(self.data)
+        self.assertEqual(p.catalog()["amount"], 50)
+        self.assertTrue((self.data / "order.json").exists())
+        self.change(1, final=[True, "best", None], auto=[True, "best", None])      # scanned again: the order is a new one
+        self.assertEqual(self.p.order["B"][1][:2], [False, "fewer"])
+
+    def test_without_an_order_all_else_works(self):
+        (self.data / "order.json").unlink()
+        with mock.patch.object(library.amount, "write", side_effect=OSError("no room")), self.assertLogs(level="ERROR"):
+            c = library.Project(self.data).catalog()
+        self.assertEqual((c["amount"], "".join(r["name"] for r in c["photos"] if r["keep"])), (None, "ACD"))
+
+    def test_the_last_page_does_what_the_slider_says(self):
+        self.slide(25)
+        self.finish(joined=True)
+        self.assertEqual({f[0] for f in self.files(self.to)}, {"A", "D"})
+        self.assertIn(self.joined.name, self.files(self.to))
+        self.assertEqual({f[0] for f in self.files()}, set("ADfn"))
+        self.assertEqual(self.slide(100), "AD")           # what is not there any more does not come back
+        self.assertEqual({r["name"] for r in self.p.catalog()["photos"] if r["gone"]}, set("BCE"))
+
+    def test_the_picture_of_a_set_that_was_left_out_is_not_saved(self):
+        for i in (0, 1):
+            self.change(i, final=[True, "set", None], auto=[True, "set", None], set=dict(kind="hdr", photos=["A", "B"]))
+        self.change(3, score=60, parts=[["liked", 10, []]])
+        self.assertEqual(len(self.p.merges()), 1)
+        t = self.p.order["A"][0]
+        self.assertEqual(t, self.p.order["B"][0])
+        self.assertGreater(t, 0)
+        self.slide(t - 1)
+        self.p.load()
+        self.assertEqual(self.p.merges(), [])
+
+    def test_a_plan_from_before_a_move_is_not_carried_out(self):
+        plan = finish.plan(self.p, self.options())
+        self.slide(0)
+        self.assertNotEqual(plan["token"], finish.plan(self.p, self.options())["token"])
+
+
 class Finishing(Folder):
     def test_a_plan_changes_nothing(self):
         before = self.files(self.dir)
@@ -556,6 +645,18 @@ class Web(Folder):
             self.assertEqual(self.ask("GET", p)[0], 404, p)
         self.assertEqual(self.ask("GET", "/")[0], 200)
 
+    def test_the_slider_is_moved_while_others_read(self):
+        over, bad = threading.Event(), []
+        def look():
+            while not over.is_set():
+                bad.extend(r for r in (self.ask("GET", f"/api/catalog/{self.id}"), self.ask("GET", "/api/home")) if r[0] != 200)
+        others = [threading.Thread(target=look) for _ in range(3)]
+        [t.start() for t in others]
+        bad += [r for i in range(80) if (r := self.ask("POST", f"/api/decide/{self.id}", dict(id=f"decision-m{i}", kind="amount", amount=i)))[0] != 200]
+        over.set()
+        [t.join() for t in others]
+        self.assertEqual((bad, self.ask("GET", f"/api/catalog/{self.id}")[1]["amount"]), ([], 79))
+
     def test_other_sites_cannot_use_it(self):
         self.assertEqual(self.ask("GET", "/api/home", Host="evil.example")[0], 403)
         self.assertEqual(self.ask("POST", f"/api/decide/{self.id}", dict(id="decision-z1", kind="photo", name="A", keep=False), **{"X-Keepers": "0"})[0], 403)
@@ -578,12 +679,6 @@ class Web(Folder):
             start.assert_called_once()                                                                        # the choice is made again
             self.assertTrue(place.settings()["later"])
             self.assertEqual(self.ask("POST", f"/api/title/{self.id}", dict(later="yes"))[1], dict(saved=True))
-            many = lambda: next(p for p in self.ask("GET", "/api/home")[1]["projects"] if p["id"] == self.id)["landscapes"]
-            self.assertEqual(many(), "standard")
-            self.assertEqual(self.ask("POST", f"/api/title/{self.id}", dict(landscapes="fewer"))[1], dict(saved=True, again=True))
-            self.assertEqual((many(), place.many(place.settings())), ("fewer", "fewer"))
-            self.assertEqual(self.ask("POST", f"/api/title/{self.id}", dict(landscapes="none"))[1], dict(saved=True))
-            self.assertEqual(many(), "fewer")
         self.ask("POST", f"/api/title/{self.id}", dict(hidden=True))
         self.assertEqual([p["title"] for p in self.ask("GET", "/api/home")[1]["projects"]], ["more"])
         self.assertEqual(self.ask("POST", "/api/open", dict(path=str(self.src)))[1]["new"], 5)                # meta.jsonl is missing here
@@ -628,8 +723,9 @@ class Words(unittest.TestCase):
     @unittest.skipUnless(SCENES, "there is no scanned folder in cull/data")
     def test_nothing_is_without_a_name(self):
         text, c = (HERE / "static/js/words.js").read_text("utf-8"), json.loads((HERE.parent / "data/catalog.json").read_text("utf-8"))
-        named = lambda k: re.search(rf"^\s+{k}: ", text, re.M) or re.search(rf"[{{ ]{k}: ", text)
+        named = lambda k: re.search(rf"^\s+{k}: ", text, re.M) or f'why === "{k}"' in text or re.search(rf"[{{ ]{k}: ", text)
         said = {v[1] for p in c["photos"] for v in (p["auto"], p["final"]) if v} - {"user"}
+        said |= library.amount.LEFT | {"more"}
         said |= {k for p in c["photos"] for k in p["measures"]} | {x[0] for p in c["photos"] for x in p["parts"]} | {m[0] for p in c["photos"] for x in p["parts"] for m in x[2]}
         said |= {p["type"] for p in c["photos"]} | {p["focus"][0] for p in c["photos"]} | {w for p in c["photos"] for w, _ in p["against"] + p["ahead"]}
         self.assertEqual([k for k in sorted(said) if not named(k)], [])
@@ -645,7 +741,7 @@ class Rival(unittest.TestCase):
     """One of two photos side by side is kept and the other is not, also after the user changed decisions, and what is said about them is true."""
     def ask(self, name, *photos):
         """[the photo it is compared with, title, explanation]. photos: (name, kept?, the software's choice, score, photos without its flaw)"""
-        rows = [dict(name=n, keep=k, ours=ours, changed=k != ours[0], score=score, set=None, better=None, chosen=False, focus="sharp", d=dict(against=[[ours[1], c] for c in clean])) for n, k, ours, score, clean in photos]
+        rows = [dict(name=n, keep=k, ours=ours, plain=[False, "dark", "A"], changed=k != ours[0], score=score, set=None, better=None, chosen=False, focus="sharp", d=dict(against=[[ours[1], c] for c in clean])) for n, k, ours, score, clean in photos]
         code = f"""import {{rival, reason}} from {json.dumps((HERE / "static/js/words.js").as_uri())}; const all = new Map({json.dumps(rows)}.map(p => [p.name, p])), photo = n => all.get(n), p = photo({json.dumps(name)});
             const to = rival(p, photo, [...all.keys()]); console.log(JSON.stringify([to, ...reason(p, photo, p.keep ? p.ours[2] : to)]));"""
         return json.loads(subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
@@ -676,6 +772,12 @@ class Rival(unittest.TestCase):
     def test_a_kept_photo_is_shown_against_one_that_lost_to_it(self):
         scene = ("A", True, [True, "best", None], 80, []), ("B", False, [False, "view", "A"], 60, []), ("C", True, [True, "best", None], 90, []), ("D", False, [False, "view", "C"], 70, [])
         self.assertEqual([self.ask(n, *scene)[0] for n in "AC"], ["B", "D"])
+
+    def test_the_slider_is_named_as_the_reason(self):
+        scene = lambda keep: (("A", keep, [keep, "best" if keep else "scene", None], 80, []), ("B", False, [False, "fewer", "A"], 60, []), ("C", True, [True, "more", None], 50, []))
+        self.assertEqual(self.ask("B", *scene(True)), ["A", "You chose to keep fewer photos", "At the recommended amount it is kept. With fewer photos, A stays for this scene."])
+        self.assertNotIn("stays", self.ask("B", *scene(False)[:2])[2])                                        # A was left out as well
+        self.assertEqual(self.ask("C", *scene(True))[1:], ["You chose to keep more photos", "At the recommended amount it is rejected: “Darker”."])
 
     def test_it_is_said_above_the_photos(self):
         self.assertIn("reason(p, P)[0]", (HERE / "static/js/review.js").read_text("utf-8"))

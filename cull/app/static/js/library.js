@@ -1,6 +1,6 @@
 // All photos of the folder, with a green or a red frame, by scene or by date.
 import {$, choice, clock, count, day, el, icon, num, post, toast} from "./ui.js";
-import {decide, kept, onchange, project, undo} from "./store.js";
+import {decide, keepAmount, kept, onchange, project, tryAmount, undo} from "./store.js";
 import {SET, reason} from "./words.js";
 import {go} from "./main.js";
 import {url} from "./viewer.js";
@@ -44,7 +44,7 @@ export function paint(c, p) {
 
 export default async function library(root, id, [target]) {
   const c = project, cells = new Map(), list = el(".list", {tabIndex: 0, "aria-label": "Photos"}), side = el("aside.side"), total = el("p.total");
-  let now = null, asked = 0;
+  let now = null, asked = 0, heads = [];                    // heads: write the numbers beside each date
   if (found?.id !== id) { found = null; look.person = look.bird = null; }
   const open = p => go("review", id, c.of.get(p.name).number, p.name);
 
@@ -55,6 +55,27 @@ export default async function library(root, id, [target]) {
   slider.oninput = () => { const was = large(); size(); if (was !== large()) for (const [n, x] of cells) $("img", x).src = url(id, large() ? "view" : "thumb", n); };
   const bar = el(".bar", {}, choice("Group by", [["scene", "By scene"], ["date", "By date"]], look.group, v => { look.group = v; localStorage.setItem("group", v); draw(); }), total,
     el(".legend", {}, el("span.dot.keep"), "Kept", el("span.dot.out"), "Rejected"), el("label.size", {}, icon("grid", 12), slider, icon("grid", 18)));
+
+  // ---------- how many to keep
+  const MIDDLE = 50, amount = el("input.amount", {type: "range", min: 0, max: 100, value: c.amount ?? MIDDLE, "aria-label": "How many photos to keep", "aria-describedby": "amounts"});
+  const total_ = el("span.sum"), empty = el("span.dim", {id: "amounts"}), middle = el("button", {title: "Back to the amount that Keepers recommends", onclick: () => { amount.value = MIDDLE; amount.onchange(); amount.focus(); }}, "Recommended");
+  const keeping = el(".keeping", {role: "group", "aria-label": "How many to keep"}, el("strong", {}, "How many to keep"),
+    el(".dial", {title: "To the left, only the best photos stay. To the right, more photos are kept. Your own decisions do not change."}, el("span", {}, "Fewest"), el(".rail", {}, amount), el("span", {}, "Most")), middle, el(".sums", {}, total_, empty));
+  let due = 0, from = null;                                // from: where the slider was before it was taken hold of
+  function sums() {
+    const photos = c.photos.filter(p => !p.gone), n = photos.filter(p => p.keep).length, none = c.scenes.filter(s => !kept(s)).length, mine = photos.filter(p => p.mine).length, at = c.amount;
+    amount.value = at; amount.style.setProperty("--at", at / 100); middle.disabled = at === MIDDLE;
+    total_.replaceChildren(el("b", {}, num(n)), ` of ${count(photos.length, "photo")} kept`);
+    empty.title = empty.textContent = [at === MIDDLE ? "The recommended amount" : null, at < MIDDLE && none ? `${count(none, "scene")} without a kept photo` : null, at !== MIDDLE && mine ? `${count(mine, "photo")} decided by you ${mine === 1 ? "does" : "do"} not change` : null].filter(Boolean).join(" · ");
+    amount.setAttribute("aria-valuetext", `${at === MIDDLE ? "Recommended" : at < MIDDLE ? "Fewer than recommended" : "More than recommended"}, ${count(n, "photo")} kept`);
+  }
+  amount.oninput = () => { from ??= c.amount; due ||= requestAnimationFrame(() => { due = 0; tryAmount(+amount.value); }); };
+  amount.onchange = () => {
+    const before = from ?? c.amount;
+    cancelAnimationFrame(due); due = 0; from = null;
+    if (+amount.value === before) tryAmount(before); else keepAmount(+amount.value, before);
+    if (look.show !== "all") { const top = list.scrollTop; draw(); list.scrollTop = top; }
+  };
 
   // ---------- searching by words
   const words = el("input", {type: "search", placeholder: "Search photos…", "aria-label": "Search photos by what they show", title: "Describe what you are looking for in English, for example: red tram at night", spellcheck: false, value: found?.text || ""});
@@ -73,7 +94,7 @@ export default async function library(root, id, [target]) {
 
   // ---------- what is shown
   function filters() {
-    const row = (key, value, [text, , tip], n, unit) => el("button.row", {title: tip, "aria-pressed": String(look[key] === value), onclick: () => { look[key] = look[key] === value ? "all" : value; now = null; draw(); list.scrollTop = 0; }}, el("span", {}, text), el("b", {title: unit}, num(n)));
+    const row = (key, value, [text, , tip], n, unit) => el("button.row", {title: tip, "data-row": value, "aria-pressed": String(look[key] === value), onclick: () => { look[key] = look[key] === value ? "all" : value; now = null; draw(); list.scrollTop = 0; }}, el("span", {}, text), el("b", {title: unit}, num(n)));
     const top = side.scrollTop, days = Map.groupBy(c.photos, p => p.time.slice(0, 10));
     const typing = document.activeElement === words, birds = new Map();
     for (const p of c.photos) for (const k of p.kinds) birds.set(k, (birds.get(k) || 0) + 1);
@@ -88,16 +109,17 @@ export default async function library(root, id, [target]) {
   }
   function draw() {
     const shown = c.photos.filter(passes), days = Map.groupBy(shown, p => p.time.slice(0, 10)), small = !large();
-    cells.clear();
+    cells.clear(); heads = [];
     const make = p => { const x = cell(p, {href: `#/review/${id}/${c.of.get(p.name).number}/${p.name}`, onclick: () => { now = p.name; c.current = p.name; }, small}); cells.set(p.name, x); return x; };
     if (found) {
       shown.sort((a, b) => found.rank.get(a.name) - found.rank.get(b.name));
       list.replaceChildren(el("section", {}, el("h2.day", {}, `Photos that match “${found.text}”`, el("span", {}, `${count(shown.length, "photo")}, best match first`)), el(".cells", {}, shown.map(make))));
     } else list.replaceChildren(...[...days].map(([d, photos]) => {
-      const head = el("h2.day", {"data-day": d}, day(d), el("span", {}, `${count(photos.length, "photo")} · ${num(photos.filter(p => p.keep).length)} kept`));
+      const head = el("h2.day", {"data-day": d}, day(d), el("span")); heads.push(() => { head.lastChild.textContent = `${count(photos.length, "photo")} · ${num(photos.filter(p => p.keep).length)} kept`; });
       if (look.group === "date") return el("section", {}, head, el(".cells", {}, photos.map(make)));
       return el("section", {}, head, el(".scenes", {}, [...Map.groupBy(photos, p => c.of.get(p.name))].map(([s, of]) => el(".scene", {"data-scene": s.number}, title(s), el(".cells", {}, of.map(make))))));
     }));
+    heads.forEach(f => f());
     if (!shown.length) list.replaceChildren(el(".empty", {}, el("h1", {}, "No photos here"), el("p", {}, "No photo matches this filter."), el("button", {onclick: () => { look.show = look.kind = "all"; look.person = look.bird = found = null; words.value = ""; draw(); }}, "Show all photos")));
     total.textContent = !found && shown.length === c.photos.length ? count(shown.length, "photo") : `${num(shown.length)} of ${count(c.photos.length, "photo")}`;
     filters(); mark(now && cells.has(now) ? now : null, false);
@@ -129,8 +151,8 @@ export default async function library(root, id, [target]) {
     if (best) mark(best[1]);
   }
   function keys(e) {
-    if ($("dialog") || e.altKey || e.target.matches("input, select")) return;
-    const k = e.key.toLowerCase();
+    const k = e.key.toLowerCase(), slider = e.target === amount && (e.ctrlKey || e.metaKey);
+    if ($("dialog") || e.altKey || e.target.matches("input, select") && !slider) return;
     if (e.ctrlKey || e.metaKey) { if (k === "z") { e.preventDefault(); const u = undo(); if (u?.name) mark(u.name); } return; }
     if (e.key.startsWith("Arrow")) { e.preventDefault(); return step(e); }
     const p = c.photo.get(now);
@@ -142,10 +164,14 @@ export default async function library(root, id, [target]) {
   const off = onchange(names => {
     for (const n of names) { const x = cells.get(n); if (x) paint(x, c.photo.get(n)); }
     for (const s of new Set(names.map(n => c.of.get(n)))) $(`[data-scene="${s.number}"] .title`, list)?.replaceWith(title(s));
-    filters();
+    heads.forEach(f => f());
+    if (c.amount !== null) sums();
+    if (from === null) filters();
+    else for (const k in SHOW) $(`[data-row="${k}"] b`, side).textContent = num(c.photos.filter(SHOW[k][1]).length);      // while the slider is dragged, only the numbers
   });
 
-  root.append(side, el("section.main", {}, bar, list));
+  root.append(side, el("section.main", {}, c.amount === null ? null : keeping, bar, list));
+  if (c.amount !== null) sums();
   size(); draw(); list.focus({preventScroll: true});
   const start = target || c.current;
   if (start && cells.has(start)) { mark(start, false); cells.get(start).scrollIntoView({block: "center"}); }

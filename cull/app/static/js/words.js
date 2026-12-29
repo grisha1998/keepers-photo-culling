@@ -22,12 +22,16 @@ const lacks = (p, name) => !!p.d?.against.some(([why, n]) => why === p.ours[1] &
  *  to: the kept photo that a rejected one is compared with, see rival. */
 export function reason(p, photo, to = null) {
   const [keep, why, over] = p.ours, other = photo(over) || {}, gone = !p.keep && over && !other.keep, o = gone && to && lacks(p, to) ? to : over || "another photo";
-  const [title, text] = said(keep, why, p, o, other, gone, to);
+  const [title, text] = said(keep, why, p, o, other, gone, to, photo);
   if (!gone || !text.includes(over)) return [title, text];
   return [title, `${text} ${other.changed ? `You rejected ${over}` : `${over} was rejected too`}${to ? `, and ${to} is kept.` : ", and nothing in this scene is kept."}`];
 }
-function said(keep, why, p, o, other, gone, to) {
+const LEFT = "At the recommended amount it is kept. With so few photos, some scenes are left out: those whose photos people usually like less.";
+/** The title of what the software would say about this photo at the recommended amount. */
+const was = (p, photo) => said(...p.plain.slice(0, 2), p, p.plain[2] || "another photo", photo(p.plain[2]) || {}, false, null, photo)[0];
+function said(keep, why, p, o, other, gone, to, photo) {
   const counted = other.score > p.score ? "a higher score" : other.score === p.score ? "the same score" : null, set = other.set && `is part of ${SETS[other.set]}`;
+  if (why === "more") return ["You chose to keep more photos", `At the recommended amount it is rejected: “${was(p, photo)}”.`];
   if (keep) return {
     best: ["Best of its framing", "The highest score among the photos with this framing."],
     only: ["Only photo of this scene", p.focus === "sharp" ? "There is nothing to compare it with, so it is kept." : "There is nothing to compare it with. It may be out of focus, so check it."],
@@ -35,6 +39,8 @@ function said(keep, why, p, o, other, gone, to) {
     set: [{hdr: "Part of an HDR set", pano: "Part of a panorama", focus: "Part of a focus stack"}[p.set] || "Part of a set", "The photos of a set are always kept together."],
   }[why] || ["Kept", ""];
   return {
+    fewer: ["You chose to keep fewer photos", gone && !to ? LEFT : `At the recommended amount it is kept. With fewer photos, ${to || o} stays for this scene.`],
+    scene: ["You chose to keep fewer photos", LEFT],
     eyes: ["Eyes closed", `The eyes are closed here and open in ${o}.`],
     face: ["Stranger's face at the edge", `A stranger's face shows at the edge of the frame. ${o} does not have this.`],
     cut: ["Something cut off at the edge", `The edge of the frame cuts a person or a vehicle. ${o} does not have this.`],
@@ -44,7 +50,7 @@ function said(keep, why, p, o, other, gone, to) {
     dark: ["Darker", `${o} has the same framing and is brighter.`],
     twin: ["Near-duplicate", other.chosen && other.keep ? `Almost the same picture as ${o}, which you kept.` : p.better ? `Almost the same picture as ${o}, which is ${BETTER[p.better] || p.better}.` : `Almost the same moment as ${o}, which ${set || (counted ? `has ${counted}` : other.keep ? "is kept" : "was preferred")}.`],
     view: other.chosen && other.keep ? ["You kept another photo of this framing", `You kept ${o}, which has the same framing.`] : ["A better photo has this framing", `${o} has the same framing and ${set || (counted ? counted : "was preferred")}.`],
-    place: other.chosen && other.keep ? ["You kept a similar photo of this place", `You kept ${o}, which is the most similar one.`] : ["Better photos of this place are kept", `The most similar one is ${o}, which ${set || (counted ? `has ${counted}` : "is kept")}. Folder options set how many landscape photos are kept.`],
+    place: other.chosen && other.keep ? ["You kept a similar photo of this place", `You kept ${o}, which is the most similar one.`] : ["Better photos of this place are kept", `The most similar one is ${o}, which ${set || (counted ? `has ${counted}` : "is kept")}. To keep more photos, use the slider above all photos.`],
     moment: [gone && !to ? "Another moment was preferred" : "Enough moments are kept", !gone ? `Other moments of this scene are already kept. The most similar one is ${o}.` : to ? `Other moments of this scene are kept, such as ${to}.` : "Other moments of this scene were preferred."],
     hidden: ["Head not visible", `The bird's head is hidden or turned away.${!gone ? ` The most similar kept photo is ${o}.` : to ? ` ${to} is kept.` : ""}`],
     blur: ["Out of focus", "The subject is not sharp."],
@@ -55,7 +61,7 @@ function said(keep, why, p, o, other, gone, to) {
 /** Why the score did not decide, where it did not. */
 export function aside(p, photo) {
   if (p.ours[2] && photo(p.ours[2])?.chosen) return "Your own decisions count more than the score.";
-  return {set: "Sets are kept without comparing scores.", own: "This photo was not compared by score.", only: "With no other photo in the scene, the score has nothing to compare.",
+  return {more: "The slider “How many to keep” kept this photo.", fewer: "The slider “How many to keep” left this photo out.", scene: "The slider “How many to keep” left this scene out.", set: "Sets are kept without comparing scores.", own: "This photo was not compared by score.", only: "With no other photo in the scene, the score has nothing to compare.",
     twin: p.better ? "Near-duplicates are compared directly, before the scores." : null}[p.ours[1]] || null;
 }
 

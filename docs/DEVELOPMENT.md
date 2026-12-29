@@ -9,6 +9,7 @@ How Keepers is built, how to run it from the source, and how to test and package
 - **The window** is Microsoft Edge in app mode on Windows, and a small Swift program with a web view on the Mac (`installer/mac/Keepers.swift`).
 - **The scan** is a chain of small programs in `cull/`. Each one reads the results of those before it and writes a file of its own, so a scan can be stopped and continued at any point. Two steps run side by side when neither needs the other: one on the graphics card and one on the processor.
 - **The decision** is made at the end from those files, without any model (`cull/decide.py`). Changing a rule and deciding again takes about a second.
+- **The slider "How many to keep"** does not decide again. `cull/amount.py` gives every photo one place between 0 and 100, from which on it is kept, and 50 is what `decide.py` recommends. The page and the server compare that place with the slider, so a move takes a few milliseconds.
 
 ```
 photos (only read)
@@ -17,7 +18,7 @@ photos (only read)
 the scan, 22 steps         writes collections/NAME/*.jsonl and *.npz
   │
   ▼
-decide.py, describe.py     write decisions.json and catalog.json
+decide.py, describe.py     write decisions.json and catalog.json, and amount.py writes order.json
   │
   ▼
 the server and its pages   write your decisions to review.jsonl, which is only added to
@@ -84,7 +85,7 @@ The tests make their own photos and folders, and touch no others. Those that nee
 
 ```powershell
 cd cull
-python -X utf8 -m unittest test_cull test_measures test_tool test_sets test_finding
+python -X utf8 -m unittest test_cull test_measures test_tool test_sets test_finding test_amount
 cd app
 python -X utf8 -m unittest test_app test_first test_update
 ```
@@ -96,7 +97,8 @@ python -X utf8 -m unittest test_app test_first test_update
 | `test_sets.py` | Raw files, exposure brackets, focus stacks, damaged files and the notes of the cameras |
 | `test_finding.py` | Search, bird species, people who come back, and views that were photographed again |
 | `test_tool.py` | Reading a folder, and running, stopping and continuing the steps |
-| `app/test_app.py` | Decisions, the library, the server, and every way to finish, on made-up files |
+| `test_amount.py` | The slider: the order in which photos are left out and come back |
+| `app/test_app.py` | Decisions, the slider, the library, the server, and every way to finish, on made-up files |
 | `app/test_first.py` | The first opening, and that nothing of the developer gets into the package |
 | `app/test_update.py` | Updates: finding, checking and opening a newer version, and going back when it does not open |
 
@@ -153,6 +155,9 @@ All of them are at the top of `cull/decide.py`, with a comment. The most importa
 | `MOMENT` | 0.97 | From this similarity on, two bird photos are the same moment |
 | `MANY`, `EACH` | 1.2, 0.85 | How many bird photos of a scene and of a burst are kept, times the square root of their number |
 | `UNSURE` | 0.5 | Close call |
+| `LEAST` (in `amount.py`) | 0.1 | The lowest end of the slider: this share of what is recommended |
+| `PULL`, `NEXT` (in `amount.py`) | 20, 20 | Points that a photo loses for looking the same as one that stays, and for each time that the photos of its scene grow e-fold |
+| `APART`, `EFFORT` (in `amount.py`) | 2.0, 0.5 | The same between scenes, and what it counts that many photos were taken of one |
 
 One unit of a weight is 10 points of the score for people and places, and about 6.7 for birds.
 
@@ -160,9 +165,10 @@ One unit of a weight is 10 points of the score for people and places, and about 
 
 | File | What is in it |
 |---|---|
-| `project.json` | Where the photos are, and the name on the screen |
+| `project.json` | Where the photos are, the name on the screen, and where the slider stands (`amount`) |
 | `review.jsonl` | The user's decisions, stars and approvals. It is only added to |
 | `catalog.json`, `decisions.json` | The result: scenes, decisions, reasons and scores |
+| `order.json` | The place of every photo on the slider. It is made again when it is missing or older than the catalog |
 | `numbers.json` | The number of every scene, which never changes |
 | `unread.json` | Files that could not be read |
 | `scan.json`, `steps.log`, `logs/` | The state of the scan, and its logs |
@@ -193,7 +199,7 @@ The version is in `installer/version.txt`. After a change of a library or a mode
 
 ```powershell
 python installer\pack.py windows OUT DOWNLOADS
-ISCC.exe /DPack=OUT /DVersion=1.1.0 /OFOLDER installer\windows\keepers.iss
+ISCC.exe /DPack=OUT /DVersion=1.2.0 /OFOLDER installer\windows\keepers.iss
 ```
 
 **Mac**, on a Mac with Apple's command line tools:

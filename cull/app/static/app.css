@@ -98,6 +98,11 @@ main.home, main.scan, main.finish { overflow: auto; display: block; }
 .faces { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 10px 4px; } .faces button { position: relative; width: 58px; height: 58px; min-height: 0; padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; background: #1d1d1d; } .faces img { width: 100%; height: 100%; object-fit: cover; display: block; } .faces button[aria-pressed=true] { border-color: #fff; } .faces b { position: absolute; right: 0; bottom: 0; padding: 0 4px; font-size: 11px; font-weight: 500; background: rgba(0,0,0,.7); color: #fff; border-top-left-radius: 4px; }
 .again { font-size: 12px; color: #a9c7f5; text-decoration: none; } .again:hover { text-decoration: underline; }
 .library .bar .total { color: var(--dim); } .legend { margin-left: auto; color: var(--dim); } .legend .dot:not(:first-child) { margin-left: 14px; } .size { display: flex; align-items: center; gap: 7px; color: var(--dim); }
+.keeping { flex: none; display: flex; align-items: center; gap: 4px 16px; min-height: 56px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid #111; } .keeping > * { flex: none; } .keeping .dial { display: flex; align-items: center; gap: 10px; color: var(--dim); }
+.keeping .rail { position: relative; display: flex; } .keeping .rail::before { content: ""; position: absolute; left: calc(50% - 1px); top: 50%; width: 2px; height: 16px; transform: translateY(-50%); border-radius: 1px; background: #8a8a8a; }
+.keeping .amount { --at: .5; position: relative; appearance: none; width: clamp(130px, 24vw, 340px); height: 22px; margin: 0; border-radius: 6px; background: linear-gradient(90deg, #4c93e6 calc(8px + (100% - 16px) * var(--at)), #5c5c5c 0) center / 100% 4px no-repeat; cursor: pointer; }
+.keeping .amount::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #f4f4f4; box-shadow: 0 0 0 3px var(--panel); } .keeping .amount:active::-webkit-slider-thumb { background: #8cc0ff; }
+.keeping .sums { flex: 1; min-width: 0; display: grid; gap: 1px; } .sums > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .sums .sum { font-variant-numeric: tabular-nums; } .sums .sum b { color: var(--strong); } .sums .dim { font-size: 12px; min-height: 16px; }
 .list { flex: 1; overflow: auto; padding: 0 14px 40px; outline: none; } .list .empty { margin-top: 12vh; margin-inline: auto; }
 .day { position: sticky; top: 0; z-index: 3; margin: 0 -14px; padding: 11px 16px 9px; background: var(--back); font-size: 15px; } .day span { margin-left: 12px; font-size: 12px; font-weight: 400; color: var(--dim); }
 .scenes { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; } .scene { max-width: 100%; padding: 7px 9px 9px; border-radius: 7px; background: var(--panel); min-width: 0; }
@@ -155,6 +160,7 @@ p.call { display: flex; gap: 8px; padding: 8px 10px; border-radius: 6px; backgro
 .last { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 
 @media (max-width: 1360px) { .panel { width: 310px; } .scenename span { display: none; } }
+@media (max-width: 1150px) { .keeping { flex-wrap: wrap; } .keeping .amount { width: clamp(130px, 20vw, 340px); } .keeping .sums { flex-basis: 100%; display: flex; align-items: baseline; gap: 12px; } .sums .sum { flex: none; } }      /* the numbers below the slider */
 @media (max-width: 1000px) { .start { grid-template-columns: 1fr; gap: 22px; } .wrap.finish { grid-template-columns: 1fr; } .summary { position: static; } .card.narrow { grid-column: 1; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .models { display: grid; gap: 5px; padding-left: 18px; color: var(--dim); } .models strong { color: var(--text); } .wrap details { display: grid; gap: 10px; } .wrap summary { cursor: pointer; } .wrap details[open] summary { margin-bottom: 10px; }

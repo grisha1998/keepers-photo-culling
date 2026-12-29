@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0 (29 December 2026)
+
+**How many to keep**
+
+- New at the top of the Library: a slider that sets how many photos are kept. All the way to the left only the best few of the folder stay, all the way to the right almost everything that is in focus and not a duplicate. The photos and the numbers follow while you move it.
+- The middle is what Keepers recommends, the same as before. **Recommended** goes back to it.
+- A move only adds photos or only takes some away. To the left, the photos that a scene can do without go first, and later whole scenes, the least interesting first.
+- What you decided yourself, and scenes that you approved, do not change.
+- It works at once in folders that are already scanned. There is nothing to scan again.
+- It replaces **Landscapes** in the folder options, which did this for landscapes alone. If you had set it to Fewer or More, the folder stays that way until its next scan.
+
+**Fixed**
+
+- Saving a folder's name or an option could fail when the program read the same file at that moment.
+
 ## 1.1.0 (29 December 2026)
 
 **Updates**

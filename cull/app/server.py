@@ -68,7 +68,7 @@ class App:
             info = p.info
             if info["hidden"]:
                 continue
-            row = dict(id=p.id, title=info["title"], later=later(p), landscapes=place.many(p.info), source=info["source"], online=p.online, scan=self.scans.state(d))
+            row = dict(id=p.id, title=info["title"], later=later(p), source=info["source"], online=p.online, scan=self.scans.state(d))
             if (f := d / "unread.json").exists():
                 row["unread"] = json.loads(f.read_text("utf-8"))
             if p.ready:
@@ -240,7 +240,7 @@ def handler(app, port):
             elif m[1] == "title":
                 title = str(body.get("title") or "").strip()[:80]
                 cull.note(p.data, **(dict(title=title) if title else {}), **(dict(hidden=True) if body.get("hidden") is True else {}))
-                new = {k: body[k] for k, now, can in (("later", later(p), (True, False)), ("landscapes", place.many(p.info), tuple(place.LANDSCAPES))) if body.get(k) in can and body[k] != now}
+                new = {k: body[k] for k, now, can in (("later", later(p), (True, False)),) if body.get(k) in can and body[k] != now}
                 if new:
                     cull.note(p.data, **new)
                     place.choose(**new)                   # folders that are opened from now on start the same way

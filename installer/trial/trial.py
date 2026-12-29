@@ -136,6 +136,12 @@ def scan(port, folder):
     of = {p["name"]: p for p in c["photos"]}
     for x in c["scenes"]:
         print(f"scene {x['number']}:", ", ".join(f"{p} {'keep' if of[p]['keep'] else 'reject'} {of[p]['ours'][1]}" for p in x["photos"]))
+    kept = []
+    for at in (0, 25, 50, 75, 100, 50):
+        talk(port, f"/api/decide/{n}", dict(id=f"trial-{time.time_ns()}", kind="amount", amount=at))
+        kept.append(sum(p["keep"] for p in talk(port, f"/api/catalog/{n}")["photos"]))
+    print("the slider keeps", kept)
+    assert kept[:5] == sorted(kept[:5]) and kept[0] < kept[2] == kept[5]
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import threading
 import time
 
 import meta
@@ -49,6 +50,9 @@ AFTER = {"app/previews.py": ["meta.py"], "measure.py": ["meta.py"], "people.py":
 GRAPHICS = {"measure.py", "people.py", "persons.py", "depth.py", "species.py", "horizon.py", "things.py", "embed.py", "embed.py dino", "finegrain.py"}      # work on the graphics card, one at a time
 
 
+WRITING = threading.Lock()                                               # two notes at once: the second one must see the first
+
+
 def lines(path):
     return sum(1 for _ in open(path, encoding="utf-8")) if path.exists() else 0
 
@@ -60,8 +64,7 @@ def known():
 
 def about(data):
     """{"source": the folder of the photos, "title": its name on the screen, "hidden": not shown in the list}"""
-    file = data / "project.json"
-    said = json.loads(file.read_text("utf-8")) if file.exists() else {}
+    said = place.note(data / "project.json")
     source = pathlib.Path(said.get("source") or data)
     return dict(said, source=str(source), title=said.get("title") or named(source), hidden=bool(said.get("hidden")))
 
@@ -69,10 +72,8 @@ def about(data):
 def note(data, **more):
     """Writes something down about a collection."""
     file = data / "project.json"
-    said = json.loads(file.read_text("utf-8")) if file.exists() else {}
-    part = data / "project.part"
-    part.write_text(json.dumps(said | more, ensure_ascii=False), encoding="utf-8")
-    part.replace(file)
+    with WRITING:
+        system.save(file, json.dumps(place.note(file) | more, ensure_ascii=False))
 
 
 def named(source):
@@ -126,7 +127,7 @@ def collection(source, name=None, there=None):
     while data.exists():
         data, n = HOME / f"{name} {n}", n + 1
     data.mkdir(parents=True)
-    note(data, source=str(source), title=title + data.name[len(name):], later=place.settings()["later"], landscapes=place.many(place.settings()))      # see place.py
+    note(data, source=str(source), title=title + data.name[len(name):], later=place.settings()["later"])      # see place.py
     return data
 
 

@@ -1,5 +1,5 @@
 """Last step: decides, and writes down for every photo what the program shows about it: the score and what it is made of, what was found in the
-photo, the camera's settings and the places to look at closely. Writes data/decisions.json (decide.py) and data/catalog.json.
+photo, the camera's settings and the places to look at closely. Writes data/decisions.json (decide.py), data/catalog.json and data/order.json (amount.py).
 
 The score is the rank inside the scene, from 0 to 100. It starts at 50 and is the sum of its parts, so the parts always add up to it.
 usage: describe.py"""
@@ -10,8 +10,10 @@ import time
 
 import numpy as np
 
+import amount
 import decide
 import place
+import system
 
 sys.path.insert(0, str(place.ROOT / "cull/app"))
 import previews
@@ -132,9 +134,8 @@ def main():
                              found=found(p, blinks.get(n, {}).get("blinks")), af=[around(*b, p) for b in p["af"]], **places(photos, i, q),
                              shot=dict(shutter=m["shutter"], f=m["f"], iso=m["iso"], focal=m["focal"], bias=m.get("bias", 0), lens=m.get("lens", ""), camera=m.get("camera", ""))))
     plain = lambda v: v.item() if hasattr(v, "item") else str(v)
-    part = decide.DATA / "catalog.part"
-    part.write_text(json.dumps(dict(version=1, made=time.strftime("%Y-%m-%dT%H:%M:%S"), source=str(place.SRC), scenes=scenes, photos=rows, joined=joined, persons=persons), default=plain, separators=(",", ":")), encoding="utf-8")
-    part.replace(decide.DATA / "catalog.json")
+    system.save(decide.DATA / "catalog.json", json.dumps(dict(version=1, made=time.strftime("%Y-%m-%dT%H:%M:%S"), source=str(place.SRC), scenes=scenes, photos=rows, joined=joined, persons=persons), default=plain, separators=(",", ":")))
+    amount.write(decide.DATA)
     kept = sum(bool(r["final"] and r["final"][0]) for r in rows)
     print(len(rows), "photos in", len(scenes), "scenes,", kept, "kept,", round(time.time() - start), "s")
 
