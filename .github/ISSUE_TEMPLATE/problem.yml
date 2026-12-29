@@ -1,0 +1,19 @@
+name: Something does not work
+description: The program stops, shows an error, or does something that it should not
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: {label: Version of Keepers, placeholder: 1.0.1}
+    validations: {required: true}
+  - type: input
+    id: computer
+    attributes: {label: Computer, description: "The system, the memory, and the graphics card or chip", placeholder: "Windows 11, 32 GB, NVIDIA RTX 3070"}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "What did you do, what did you expect, and what happened instead?"}
+    validations: {required: true}
+  - type: textarea
+    id: log
+    attributes: {label: Log, description: "The last lines of app.log, and of steps.log if a scan stopped. Read them first: they can contain the names of your folders.", render: text}

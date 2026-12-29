@@ -1,0 +1,89 @@
+# Makes Keepers.dmg on a Mac of GitHub, and tries it there from beginning to end with photos that are free for all. Runs only for a tag that begins with "mac-":
+# it takes about half an hour.
+name: Mac
+on:
+  push:
+    tags: ["mac-*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the program and the disk image
+        run: bash installer/mac/build.sh out
+      - uses: actions/upload-artifact@v4
+        with: {name: Keepers, path: out/Keepers.dmg, retention-days: 5, compression-level: 0}
+      - name: Put it in Applications, like a person does
+        run: |
+          hdiutil attach -nobrowse -quiet out/Keepers.dmg
+          cp -R /Volumes/Keepers/Keepers.app /Applications/
+          hdiutil detach -quiet /Volumes/Keepers
+          codesign --verify --strict --verbose=2 /Applications/Keepers.app
+          codesign -dv /Applications/Keepers.app 2>&1 | grep -i "signature\|identifier"
+          mkdir trial
+      - name: As if it came from the internet, and the person allowed it
+        run: |
+          app=/Applications/Keepers.app; t=$(printf %x $(date +%s))
+          xattr -w -r com.apple.quarantine "0081;$t;Safari;" $app 2> /dev/null || true
+          xattr -p com.apple.quarantine $app/Contents/Resources/python/bin/python3.14
+          (perl -e 'alarm 20; exec @ARGV' $app/Contents/Resources/python/bin/python3 -B -c "print('a marked Python runs by itself')"; echo "exit $?") 2>&1 || true
+          screencapture -x trial/screen-marked.png || true
+          for f in $app $app/Contents/MacOS/Keepers; do xattr -w com.apple.quarantine "00c1;$t;Safari;" $f; done
+          nohup $app/Contents/MacOS/Keepers > trial/marked.log 2>&1 &
+          sleep 20; screencapture -x trial/screen-allowed.png || true
+          mkdir -p "$HOME/Other place"
+          press() { osascript -e "tell application \"System Events\" to click at {$1, $2}" > /dev/null; sleep 3; }
+          type_() { osascript -e "tell application \"System Events\" to $1"; sleep 2; }
+          press 516 486; screencapture -x trial/screen-panel.png || true
+          type_ 'keystroke "g" using {command down, shift down}'; type_ "keystroke \"$HOME/Other place\""; type_ 'key code 36'; screencapture -x trial/screen-panel2.png || true
+          type_ 'key code 36'; sleep 12; screencapture -x trial/screen-moved.png || true
+          defaults read local.keepers.app home || true; ls "$HOME/Other place"; defaults delete local.keepers.app home || true
+          port=$(tr -dc 0-9 < "$HOME/Other place/open.json"); curl -s http://127.0.0.1:$port/api/ping | head -c 200; echo; ls "$HOME/Library/Application Support/Keepers"; xattr -p com.apple.quarantine $app/Contents/Resources/python/bin/python3.14 || echo "the mark is gone"
+          pkill -x Keepers; curl -s -X POST -H "X-Keepers: 1" -d "{}" http://127.0.0.1:$port/api/close || true; sleep 4
+      - name: Open it, download everything
+        run: |
+          export KEEPERS_HOME="$HOME/Keepers trial" KEEPERS_PICTURE="$PWD/trial/window.png"
+          nohup /Applications/Keepers.app/Contents/MacOS/Keepers > trial/window.log 2>&1 &
+          sleep 15; cp trial/window.png trial/window-first.png || true
+          screencapture -x trial/screen-first.png || true
+          /Applications/Keepers.app/Contents/Resources/python/bin/python3 -B installer/trial/trial.py setup 8377 || { cat "$KEEPERS_HOME/app.log"; exit 1; }
+          sleep 12; cp trial/window.png trial/window-open.png || true
+          codesign --verify --strict /Applications/Keepers.app && echo "still sealed after it ran"
+          cat "$KEEPERS_HOME/app.log"; du -sh "$KEEPERS_HOME"/*
+      - name: The tests of the program, on this Mac
+        if: always()
+        run: |
+          export PYTHONPATH="$HOME/Keepers trial/libraries" PYTHONDONTWRITEBYTECODE=1; py=/Applications/Keepers.app/Contents/Resources/python/bin/python3
+          cp -cRn "$HOME/Keepers trial/models/." models/ || true
+          mkdir -p tools; ln -s /Applications/Keepers.app/Contents/Resources/program/tools/exiftool tools/exiftool
+          for t in test_cull test_measures test_sets test_finding test_tool; do (cd cull; $py -X utf8 -m unittest $t > ../trial/$t.log 2>&1; echo "$t: $(tail -3 ../trial/$t.log | tr '\n' ' ')") & done
+          for t in test_app test_first; do (cd cull/app; $py -X utf8 -m unittest $t > ../../trial/$t.log 2>&1; echo "$t: $(tail -3 ../../trial/$t.log | tr '\n' ' ')") & done; wait
+          grep -h -A14 "^ERROR:\|^FAIL:" trial/test_*.log || true
+      - name: The Trash
+        if: always()
+        run: |
+          cd cull/app; echo hello > "$HOME/Desktop/to the trash.txt"
+          PYTHONPATH="$HOME/Keepers trial/libraries:$PWD/.." /Applications/Keepers.app/Contents/Resources/python/bin/python3 -B -X utf8 -c "
+          import pathlib, bins
+          f = pathlib.Path.home() / 'Desktop/to the trash.txt'
+          print(bins.bin_of(f)); print(bins.recycle([f])); print('still there:', f.exists())"
+          ls "$HOME/.Trash" || true
+      - name: A whole scan
+        if: always()
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          py=/Applications/Keepers.app/Contents/Resources/python/bin/python3; export PYTHONPATH="$HOME/Keepers trial/libraries"
+          if gh release download trial -p trial-photos.tar; then mkdir "$HOME/Pictures/Trial photos"; tar -xf trial-photos.tar -C "$HOME/Pictures/Trial photos"
+          else $py -B installer/trial/trial.py photos "$HOME/Pictures/Trial photos"; fi
+          $py -B installer/trial/trial.py scan 8377 "$HOME/Pictures/Trial photos" || true
+          c=$(ls -d "$HOME/Keepers trial/collections/"*/ | head -1); cat "$c/steps.log"; tail -n 25 "$c/logs/"*.log | cut -c1-400
+          mkdir trial/results; cp "$c"/*.json "$c"/*.jsonl "$c"/*.npz trial/results/ || true
+          pkill -x Keepers; sleep 2; nohup env KEEPERS_HOME="$HOME/Keepers trial" KEEPERS_PICTURE="$PWD/trial/window.png" /Applications/Keepers.app/Contents/MacOS/Keepers >> trial/window.log 2>&1 &
+          sleep 14; screencapture -x trial/screen-home.png || true
+          osascript -e 'tell application "System Events" to click at {516, 293}' > /dev/null || true; sleep 4; screencapture -x trial/screen-choose.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: trial, path: trial, retention-days: 5}

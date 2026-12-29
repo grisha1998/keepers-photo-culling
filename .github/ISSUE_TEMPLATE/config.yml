@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: User guide
+    url: https://github.com/grisha1998/keepers-photo-culling/blob/main/docs/USER_GUIDE.md
+    about: Every page and every button, and what to do when something does not work

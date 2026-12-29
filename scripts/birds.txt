@@ -1,0 +1,1002 @@
+Mute Swan: Anseriformes Anatidae Cygnus olor
+Whooper Swan: Anseriformes Anatidae Cygnus cygnus
+Black Swan: Anseriformes Anatidae Cygnus atratus
+Mallard: Anseriformes Anatidae Anas platyrhynchos
+Greylag Goose: Anseriformes Anatidae Anser anser
+Canada Goose: Anseriformes Anatidae Branta canadensis
+Barnacle Goose: Anseriformes Anatidae Branta leucopsis
+Egyptian Goose: Anseriformes Anatidae Alopochen aegyptiaca
+Mandarin Duck: Anseriformes Anatidae Aix galericulata
+Tufted Duck: Anseriformes Anatidae Aythya fuligula
+Common Pochard: Anseriformes Anatidae Aythya ferina
+Goosander: Anseriformes Anatidae Mergus merganser
+Gadwall: Anseriformes Anatidae Mareca strepera
+Eurasian Teal: Anseriformes Anatidae Anas crecca
+Northern Shoveler: Anseriformes Anatidae Spatula clypeata
+Common Goldeneye: Anseriformes Anatidae Bucephala clangula
+Common Shelduck: Anseriformes Anatidae Tadorna tadorna
+Black-headed Gull: Charadriiformes Laridae Chroicocephalus ridibundus
+Herring Gull: Charadriiformes Laridae Larus argentatus
+Caspian Gull: Charadriiformes Laridae Larus cachinnans
+Yellow-legged Gull: Charadriiformes Laridae Larus michahellis
+Common Gull: Charadriiformes Laridae Larus canus
+Lesser Black-backed Gull: Charadriiformes Laridae Larus fuscus
+Great Black-backed Gull: Charadriiformes Laridae Larus marinus
+Mediterranean Gull: Charadriiformes Laridae Ichthyaetus melanocephalus
+Ring-billed Gull: Charadriiformes Laridae Larus delawarensis
+Common Tern: Charadriiformes Laridae Sterna hirundo
+Atlantic Puffin: Charadriiformes Alcidae Fratercula arctica
+Eurasian Oystercatcher: Charadriiformes Haematopodidae Haematopus ostralegus
+Northern Lapwing: Charadriiformes Charadriidae Vanellus vanellus
+Eurasian Coot: Gruiformes Rallidae Fulica atra
+Common Moorhen: Gruiformes Rallidae Gallinula chloropus
+Common Crane: Gruiformes Gruidae Grus grus
+Great Cormorant: Suliformes Phalacrocoracidae Phalacrocorax carbo
+Northern Gannet: Suliformes Sulidae Morus bassanus
+Grey Heron: Pelecaniformes Ardeidae Ardea cinerea
+Great Egret: Pelecaniformes Ardeidae Ardea alba
+Little Egret: Pelecaniformes Ardeidae Egretta garzetta
+Great White Pelican: Pelecaniformes Pelecanidae Pelecanus onocrotalus
+White Stork: Ciconiiformes Ciconiidae Ciconia ciconia
+Greater Flamingo: Phoenicopteriformes Phoenicopteridae Phoenicopterus roseus
+Great Crested Grebe: Podicipediformes Podicipedidae Podiceps cristatus
+Little Grebe: Podicipediformes Podicipedidae Tachybaptus ruficollis
+Rock Pigeon: Columbiformes Columbidae Columba livia
+Common Wood Pigeon: Columbiformes Columbidae Columba palumbus
+Eurasian Collared Dove: Columbiformes Columbidae Streptopelia decaocto
+Laughing Dove: Columbiformes Columbidae Spilopelia senegalensis
+Hooded Crow: Passeriformes Corvidae Corvus cornix
+Carrion Crow: Passeriformes Corvidae Corvus corone
+Rook: Passeriformes Corvidae Corvus frugilegus
+Western Jackdaw: Passeriformes Corvidae Coloeus monedula
+Common Raven: Passeriformes Corvidae Corvus corax
+Eurasian Magpie: Passeriformes Corvidae Pica pica
+Eurasian Jay: Passeriformes Corvidae Garrulus glandarius
+House Sparrow: Passeriformes Passeridae Passer domesticus
+Eurasian Tree Sparrow: Passeriformes Passeridae Passer montanus
+Great Tit: Passeriformes Paridae Parus major
+Eurasian Blue Tit: Passeriformes Paridae Cyanistes caeruleus
+European Robin: Passeriformes Muscicapidae Erithacus rubecula
+Common Blackbird: Passeriformes Turdidae Turdus merula
+Fieldfare: Passeriformes Turdidae Turdus pilaris
+Common Starling: Passeriformes Sturnidae Sturnus vulgaris
+Common Myna: Passeriformes Sturnidae Acridotheres tristis
+White Wagtail: Passeriformes Motacillidae Motacilla alba
+Common Chaffinch: Passeriformes Fringillidae Fringilla coelebs
+European Goldfinch: Passeriformes Fringillidae Carduelis carduelis
+Barn Swallow: Passeriformes Hirundinidae Hirundo rustica
+White-spectacled Bulbul: Passeriformes Pycnonotidae Pycnonotus xanthopygos
+Palestine Sunbird: Passeriformes Nectariniidae Cinnyris osea
+Common Kingfisher: Coraciiformes Alcedinidae Alcedo atthis
+White-throated Kingfisher: Coraciiformes Alcedinidae Halcyon smyrnensis
+European Bee-eater: Coraciiformes Meropidae Merops apiaster
+Eurasian Hoopoe: Bucerotiformes Upupidae Upupa epops
+Rose-ringed Parakeet: Psittaciformes Psittaculidae Psittacula krameri
+Great Spotted Woodpecker: Piciformes Picidae Dendrocopos major
+Common Buzzard: Accipitriformes Accipitridae Buteo buteo
+Eurasian Griffon Vulture: Accipitriformes Accipitridae Gyps fulvus
+Red Kite: Accipitriformes Accipitridae Milvus milvus
+Black Kite: Accipitriformes Accipitridae Milvus migrans
+White-tailed Eagle: Accipitriformes Accipitridae Haliaeetus albicilla
+Common Kestrel: Falconiformes Falconidae Falco tinnunculus
+Tawny Owl: Strigiformes Strigidae Strix aluco
+Little Owl: Strigiformes Strigidae Athene noctua
+Great Blue Heron: Pelecaniformes Ardeidae Ardea herodias
+American Robin: Passeriformes Turdidae Turdus migratorius
+Northern Cardinal: Passeriformes Cardinalidae Cardinalis cardinalis
+Red-tailed Hawk: Accipitriformes Accipitridae Buteo jamaicensis
+House Finch: Passeriformes Fringillidae Haemorhous mexicanus
+Mourning Dove: Columbiformes Columbidae Zenaida macroura
+Red-winged Blackbird: Passeriformes Icteridae Agelaius phoeniceus
+Turkey Vulture: Cathartiformes Cathartidae Cathartes aura
+Song Sparrow: Passeriformes Passerellidae Melospiza melodia
+Dark-eyed Junco: Passeriformes Passerellidae Junco hyemalis
+Northern Mockingbird: Passeriformes Mimidae Mimus polyglottos
+Yellow-rumped Warbler: Passeriformes Parulidae Setophaga coronata
+Bald Eagle: Accipitriformes Accipitridae Haliaeetus leucocephalus
+Osprey: Accipitriformes Pandionidae Pandion haliaetus
+Double-crested Cormorant: Suliformes Phalacrocoracidae Nannopterum auritum
+Downy Woodpecker: Piciformes Picidae Dryobates pubescens
+Wild Turkey: Galliformes Phasianidae Meleagris gallopavo
+Blue Jay: Passeriformes Corvidae Cyanocitta cristata
+American Goldfinch: Passeriformes Fringillidae Spinus tristis
+Black-crowned Night Heron: Pelecaniformes Ardeidae Nycticorax nycticorax
+Snowy Egret: Pelecaniformes Ardeidae Egretta thula
+Red-shouldered Hawk: Accipitriformes Accipitridae Buteo lineatus
+American Crow: Passeriformes Corvidae Corvus brachyrhynchos
+Great-tailed Grackle: Passeriformes Icteridae Quiscalus mexicanus
+Northern Flicker: Piciformes Picidae Colaptes auratus
+American Coot: Gruiformes Rallidae Fulica americana
+Cooper's Hawk: Accipitriformes Accipitridae Astur cooperii
+White-crowned Sparrow: Passeriformes Passerellidae Zonotrichia leucophrys
+Black-capped Chickadee: Passeriformes Paridae Poecile atricapillus
+Eastern Bluebird: Passeriformes Turdidae Sialia sialis
+Brown Pelican: Pelecaniformes Pelecanidae Pelecanus occidentalis
+Killdeer: Charadriiformes Charadriidae Charadrius vociferus
+Red-bellied Woodpecker: Piciformes Picidae Melanerpes carolinus
+Green Heron: Pelecaniformes Ardeidae Butorides virescens
+Black Vulture: Cathartiformes Cathartidae Coragyps atratus
+American Kestrel: Falconiformes Falconidae Falco sparverius
+White-throated Sparrow: Passeriformes Passerellidae Zonotrichia albicollis
+Wood Duck: Anseriformes Anatidae Aix sponsa
+Chipping Sparrow: Passeriformes Passerellidae Spizella passerina
+Eastern Phoebe: Passeriformes Tyrannidae Sayornis phoebe
+Anna's Hummingbird: Apodiformes Trochilidae Calypte anna
+Cedar Waxwing: Passeriformes Bombycillidae Bombycilla cedrorum
+White-breasted Nuthatch: Passeriformes Sittidae Sitta carolinensis
+Lesser Goldfinch: Passeriformes Fringillidae Spinus psaltria
+Common Grackle: Passeriformes Icteridae Quiscalus quiscula
+Black Phoebe: Passeriformes Tyrannidae Sayornis nigricans
+White-winged Dove: Columbiformes Columbidae Zenaida asiatica
+Gray Catbird: Passeriformes Mimidae Dumetella carolinensis
+White Ibis: Pelecaniformes Threskiornithidae Eudocimus albus
+Carolina Wren: Passeriformes Troglodytidae Thryothorus ludovicianus
+Pied-billed Grebe: Podicipediformes Podicipedidae Podilymbus podiceps
+Western Cattle-Egret: Pelecaniformes Ardeidae Ardea ibis
+Laughing Gull: Charadriiformes Laridae Leucophaeus atricilla
+Bufflehead: Anseriformes Anatidae Bucephala albeola
+Brown-headed Cowbird: Passeriformes Icteridae Molothrus ater
+Vermilion Flycatcher: Passeriformes Tyrannidae Pyrocephalus rubinus
+Ruby-crowned Kinglet: Passeriformes Regulidae Corthylio calendula
+European Greenfinch: Passeriformes Fringillidae Chloris chloris
+Ruby-throated Hummingbird: Apodiformes Trochilidae Archilochus colubris
+Eurasian Nuthatch: Passeriformes Sittidae Sitta europaea
+Tufted Titmouse: Passeriformes Paridae Baeolophus bicolor
+Pileated Woodpecker: Piciformes Picidae Dryocopus pileatus
+Belted Kingfisher: Coraciiformes Alcedinidae Megaceryle alcyon
+Muscovy Duck: Anseriformes Anatidae Cairina moschata
+Black Redstart: Passeriformes Muscicapidae Phoenicurus ochruros
+American Herring Gull: Charadriiformes Laridae Larus smithsonianus
+American White Pelican: Pelecaniformes Pelecanidae Pelecanus erythrorhynchos
+Black-necked Stilt: Charadriiformes Recurvirostridae Himantopus mexicanus
+Great Horned Owl: Strigiformes Strigidae Bubo virginianus
+Spotted Sandpiper: Charadriiformes Scolopacidae Actitis macularius
+Yellow-crowned Night Heron: Pelecaniformes Ardeidae Nyctanassa violacea
+Eurasian Bullfinch: Passeriformes Fringillidae Pyrrhula pyrrhula
+Sanderling: Charadriiformes Scolopacidae Calidris alba
+American Wigeon: Anseriformes Anatidae Mareca americana
+Sandhill Crane: Gruiformes Gruidae Antigone canadensis
+Great Kiskadee: Passeriformes Tyrannidae Pitangus sulphuratus
+Hooded Merganser: Anseriformes Anatidae Lophodytes cucullatus
+Tree Swallow: Passeriformes Hirundinidae Tachycineta bicolor
+Savannah Sparrow: Passeriformes Passerellidae Passerculus sandwichensis
+Willet: Charadriiformes Scolopacidae Tringa semipalmata
+Little Blue Heron: Pelecaniformes Ardeidae Egretta caerulea
+Barred Owl: Strigiformes Strigidae Strix varia
+Common Gallinule: Gruiformes Rallidae Gallinula galeata
+California Scrub-Jay: Passeriformes Corvidae Aphelocoma californica
+Northern Yellow Warbler: Passeriformes Parulidae Setophaga aestiva
+Common Yellowthroat: Passeriformes Parulidae Geothlypis trichas
+Spotted Towhee: Passeriformes Passerellidae Pipilo maculatus
+Western Gull: Charadriiformes Laridae Larus occidentalis
+Ruddy Turnstone: Charadriiformes Scolopacidae Arenaria interpres
+Long-tailed Tit: Passeriformes Aegithalidae Aegithalos caudatus
+Ring-necked Duck: Anseriformes Anatidae Aythya collaris
+Common Chiffchaff: Passeriformes Phylloscopidae Phylloscopus collybita
+Hairy Woodpecker: Piciformes Picidae Leuconotopicus villosus
+Western Bluebird: Passeriformes Turdidae Sialia mexicana
+Anhinga: Suliformes Anhingidae Anhinga anhinga
+Acorn Woodpecker: Piciformes Picidae Melanerpes formicivorus
+Eastern Kingbird: Passeriformes Tyrannidae Tyrannus tyrannus
+Greater Yellowlegs: Charadriiformes Scolopacidae Tringa melanoleuca
+Baltimore Oriole: Passeriformes Icteridae Icterus galbula
+Ring-necked Pheasant: Galliformes Phasianidae Phasianus colchicus
+Song Thrush: Passeriformes Turdidae Turdus philomelos
+Australian Magpie: Passeriformes Artamidae Gymnorhina tibicen
+Northern Pintail: Anseriformes Anatidae Anas acuta
+Neotropic Cormorant: Suliformes Phalacrocoracidae Nannopterum brasilianum
+Crested Caracara: Falconiformes Falconidae Caracara plancus
+Blue-winged Teal: Anseriformes Anatidae Spatula discors
+Least Sandpiper: Charadriiformes Scolopacidae Calidris minutilla
+Common Loon: Gaviiformes Gaviidae Gavia immer
+Carolina Chickadee: Passeriformes Paridae Poecile carolinensis
+European Stonechat: Passeriformes Muscicapidae Saxicola rubicola
+Western Marsh Harrier: Accipitriformes Accipitridae Circus aeruginosus
+Steller's Jay: Passeriformes Corvidae Cyanocitta stelleri
+Black-winged Stilt: Charadriiformes Recurvirostridae Himantopus himantopus
+Hermit Thrush: Passeriformes Turdidae Catharus guttatus
+Common Sandpiper: Charadriiformes Scolopacidae Actitis hypoleucos
+Spotted Dove: Columbiformes Columbidae Spilopelia chinensis
+Tricolored Heron: Pelecaniformes Ardeidae Egretta tricolor
+Ruddy Duck: Anseriformes Anatidae Oxyura jamaicensis
+Northern Harrier: Accipitriformes Accipitridae Circus hudsonius
+California Towhee: Passeriformes Passerellidae Melozone crissalis
+Yellow-bellied Sapsucker: Piciformes Picidae Sphyrapicus varius
+Blue-gray Gnatcatcher: Passeriformes Polioptilidae Polioptila caerulea
+Peregrine Falcon: Falconiformes Falconidae Falco peregrinus
+Black-bellied Plover: Charadriiformes Charadriidae Pluvialis squatarola
+Black-bellied Whistling-Duck: Anseriformes Anatidae Dendrocygna autumnalis
+Red-breasted Merganser: Anseriformes Anatidae Mergus serrator
+Palm Warbler: Passeriformes Parulidae Setophaga palmarum
+Tropical Kingbird: Passeriformes Tyrannidae Tyrannus melancholicus
+Eurasian Linnet: Passeriformes Fringillidae Linaria cannabina
+Indigo Bunting: Passeriformes Cardinalidae Passerina cyanea
+Eurasian Blackcap: Passeriformes Sylviidae Sylvia atricapilla
+Yellowhammer: Passeriformes Emberizidae Emberiza citrinella
+Orange-crowned Warbler: Passeriformes Parulidae Leiothlypis celata
+Dunlin: Charadriiformes Scolopacidae Calidris alpina
+Red-breasted Nuthatch: Passeriformes Sittidae Sitta canadensis
+Rose-breasted Grosbeak: Passeriformes Cardinalidae Pheucticus ludovicianus
+American Redstart: Passeriformes Parulidae Setophaga ruticilla
+Inca Dove: Columbiformes Columbidae Columbina inca
+Red-backed Shrike: Passeriformes Laniidae Lanius collurio
+Laughing Kookaburra: Coraciiformes Alcedinidae Dacelo novaeguineae
+Summer Tanager: Passeriformes Cardinalidae Piranga rubra
+Say's Phoebe: Passeriformes Tyrannidae Sayornis saya
+California Quail: Galliformes Odontophoridae Callipepla californica
+Saffron Finch: Passeriformes Thraupidae Sicalis flaveola
+Northern House Wren: Passeriformes Troglodytidae Troglodytes aedon
+Trumpeter Swan: Anseriformes Anatidae Cygnus buccinator
+Black-and-white Warbler: Passeriformes Parulidae Mniotilta varia
+Northern Wheatear: Passeriformes Muscicapidae Oenanthe oenanthe
+Bewick's Wren: Passeriformes Troglodytidae Thryomanes bewickii
+Bushtit: Passeriformes Aegithalidae Psaltriparus minimus
+Lesser Scaup: Anseriformes Anatidae Aythya affinis
+Brown Thrasher: Passeriformes Mimidae Toxostoma rufum
+Grey Wagtail: Passeriformes Motacillidae Motacilla cinerea
+Eurasian Sparrowhawk: Accipitriformes Accipitridae Accipiter nisus
+Eurasian Wigeon: Anseriformes Anatidae Mareca penelope
+Brewer's Blackbird: Passeriformes Icteridae Euphagus cyanocephalus
+Western Yellow Wagtail: Passeriformes Motacillidae Motacilla flava
+Burrowing Owl: Strigiformes Strigidae Athene cunicularia
+Loggerhead Shrike: Passeriformes Laniidae Lanius ludovicianus
+Rufous-collared Sparrow: Passeriformes Passerellidae Zonotrichia capensis
+Superb Fairywren: Passeriformes Maluridae Malurus cyaneus
+Royal Tern: Charadriiformes Laridae Thalasseus maximus
+Caspian Tern: Charadriiformes Laridae Hydroprogne caspia
+Monk Parakeet: Psittaciformes Psittacidae Myiopsitta monachus
+Common Redshank: Charadriiformes Scolopacidae Tringa totanus
+Eurasian Wren: Passeriformes Troglodytidae Nannus troglodytes
+Black-billed Magpie: Passeriformes Corvidae Pica hudsonia
+Redpoll: Passeriformes Fringillidae Acanthis flammea
+Reed Bunting: Passeriformes Emberizidae Schoeniclus schoeniclus
+Greater Roadrunner: Cuculiformes Cuculidae Geococcyx californianus
+American Avocet: Charadriiformes Recurvirostridae Recurvirostra americana
+Silver Gull: Charadriiformes Laridae Chroicocephalus novaehollandiae
+Semipalmated Plover: Charadriiformes Charadriidae Charadrius semipalmatus
+Golden-crowned Sparrow: Passeriformes Passerellidae Zonotrichia atricapilla
+Rainbow Lorikeet: Psittaciformes Psittaculidae Trichoglossus moluccanus
+Coal Tit: Passeriformes Paridae Periparus ater
+Eastern Towhee: Passeriformes Passerellidae Pipilo erythrophthalmus
+Bohemian Waxwing: Passeriformes Bombycillidae Bombycilla garrulus
+Oriental Magpie-Robin: Passeriformes Muscicapidae Copsychus saularis
+Pine Siskin: Passeriformes Fringillidae Spinus pinus
+Magnificent Frigatebird: Suliformes Fregatidae Fregata magnificens
+Spotted Flycatcher: Passeriformes Muscicapidae Muscicapa striata
+Wood Sandpiper: Charadriiformes Scolopacidae Tringa glareola
+Eared Dove: Columbiformes Columbidae Zenaida auriculata
+Southern Lapwing: Charadriiformes Charadriidae Vanellus chilensis
+Roseate Spoonbill: Pelecaniformes Threskiornithidae Platalea ajaja
+Australian Wood Duck: Anseriformes Anatidae Chenonetta jubata
+Lincoln's Sparrow: Passeriformes Passerellidae Melospiza lincolnii
+Eared Grebe: Podicipediformes Podicipedidae Podiceps nigricollis
+Golden-fronted Woodpecker: Piciformes Picidae Melanerpes aurifrons
+Merlin: Falconiformes Falconidae Falco columbarius
+Boat-tailed Grackle: Passeriformes Icteridae Quiscalus major
+Brown Creeper: Passeriformes Certhiidae Certhia americana
+White-faced Heron: Pelecaniformes Ardeidae Egretta novaehollandiae
+Wilson's Warbler: Passeriformes Parulidae Cardellina pusilla
+Eurasian Siskin: Passeriformes Fringillidae Spinus spinus
+Glossy Ibis: Pelecaniformes Threskiornithidae Plegadis falcinellus
+Greater White-fronted Goose: Anseriformes Anatidae Anser albifrons
+White-faced Ibis: Pelecaniformes Threskiornithidae Plegadis chihi
+Wood Stork: Ciconiiformes Ciconiidae Mycteria americana
+Common Eider: Anseriformes Anatidae Somateria mollissima
+Purple Finch: Passeriformes Fringillidae Haemorhous purpureus
+Kelp Gull: Charadriiformes Laridae Larus dominicanus
+Red Junglefowl: Galliformes Phasianidae Gallus gallus
+Little Pied Cormorant: Suliformes Phalacrocoracidae Microcarbo melanoleucos
+Western Kingbird: Passeriformes Tyrannidae Tyrannus verticalis
+Snow Goose: Anseriformes Anatidae Anser caerulescens
+Dunnock: Passeriformes Prunellidae Prunella modularis
+Painted Bunting: Passeriformes Cardinalidae Passerina ciris
+Roadside Hawk: Accipitriformes Accipitridae Rupornis magnirostris
+Western Tanager: Passeriformes Cardinalidae Piranga ludoviciana
+Greater Whitethroat: Passeriformes Sylviidae Curruca communis
+Australian Ibis: Pelecaniformes Threskiornithidae Threskiornis molucca
+Common Greenshank: Charadriiformes Scolopacidae Tringa nebularia
+Indian Peafowl: Galliformes Phasianidae Pavo cristatus
+Red-eyed Vireo: Passeriformes Vireonidae Vireo olivaceus
+Hooded Oriole: Passeriformes Icteridae Icterus cucullatus
+Common Redstart: Passeriformes Muscicapidae Phoenicurus phoenicurus
+Red-headed Woodpecker: Piciformes Picidae Melanerpes erythrocephalus
+Curve-billed Thrasher: Passeriformes Mimidae Toxostoma curvirostre
+Little Ringed Plover: Charadriiformes Charadriidae Thinornis dubius
+Hudsonian Whimbrel: Charadriiformes Scolopacidae Numenius hudsonicus
+Australasian Swamphen: Gruiformes Rallidae Porphyrio melanotus
+Black-headed Grosbeak: Passeriformes Cardinalidae Pheucticus melanocephalus
+Pine Warbler: Passeriformes Parulidae Setophaga pinus
+Lesser Yellowlegs: Charadriiformes Scolopacidae Tringa flavipes
+Golden-crowned Kinglet: Passeriformes Regulidae Regulus satrapa
+Pacific Black Duck: Anseriformes Anatidae Anas superciliosa
+Noisy Miner: Passeriformes Meliphagidae Manorina melanocephala
+Sulphur-crested Cockatoo: Psittaciformes Cacatuidae Cacatua galerita
+California Gull: Charadriiformes Laridae Larus californicus
+Lark Sparrow: Passeriformes Passerellidae Chondestes grammacus
+Cliff Swallow: Passeriformes Hirundinidae Petrochelidon pyrrhonota
+Ruff: Charadriiformes Scolopacidae Calidris pugnax
+Horned Grebe: Podicipediformes Podicipedidae Podiceps auritus
+Whinchat: Passeriformes Muscicapidae Saxicola rubetra
+Cinnamon Teal: Anseriformes Anatidae Spatula cyanoptera
+Masked Lapwing: Charadriiformes Charadriidae Vanellus miles
+Galah: Psittaciformes Cacatuidae Eolophus roseicapilla
+European Serin: Passeriformes Fringillidae Serinus serinus
+Northern Parula: Passeriformes Parulidae Setophaga americana
+Forster's Tern: Charadriiformes Laridae Sterna forsteri
+Willow Tit: Passeriformes Paridae Poecile montanus
+Solitary Sandpiper: Charadriiformes Scolopacidae Tringa solitaria
+Cassin's Kingbird: Passeriformes Tyrannidae Tyrannus vociferans
+Swainson's Thrush: Passeriformes Turdidae Catharus ustulatus
+Ruddy Shelduck: Anseriformes Anatidae Tadorna ferruginea
+Scaly-breasted Munia: Passeriformes Estrildidae Lonchura punctulata
+Swainson's Hawk: Accipitriformes Accipitridae Buteo swainsoni
+Western Meadowlark: Passeriformes Icteridae Sturnella neglecta
+Tree Pipit: Passeriformes Motacillidae Anthus trivialis
+Eastern Cattle-Egret: Pelecaniformes Ardeidae Ardea coromanda
+Blue Grosbeak: Passeriformes Cardinalidae Passerina caerulea
+Bluethroat: Passeriformes Muscicapidae Luscinia svecica
+Magpie-lark: Passeriformes Monarchidae Grallina cyanoleuca
+Hawfinch: Passeriformes Fringillidae Coccothraustes coccothraustes
+Surf Scoter: Anseriformes Anatidae Melanitta perspicillata
+Broad-winged Hawk: Accipitriformes Accipitridae Buteo platypterus
+Northern Rough-winged Swallow: Passeriformes Hirundinidae Stelgidopteryx serripennis
+Western House Martin: Passeriformes Hirundinidae Delichon urbicum
+Tawny Frogmouth: Podargiformes Podargidae Podargus strigoides
+Zebra Dove: Columbiformes Columbidae Geopelia striata
+Crimson Rosella: Psittaciformes Psittaculidae Platycercus elegans
+Scissor-tailed Flycatcher: Passeriformes Tyrannidae Tyrannus forficatus
+Great Crested Flycatcher: Passeriformes Tyrannidae Myiarchus crinitus
+Purple Martin: Passeriformes Hirundinidae Progne subis
+European Pied Flycatcher: Passeriformes Muscicapidae Ficedula hypoleuca
+Limpkin: Gruiformes Aramidae Aramus guarauna
+Willie Wagtail: Passeriformes Rhipiduridae Rhipidura leucophrys
+Meadow Pipit: Passeriformes Motacillidae Anthus pratensis
+Horned Lark: Passeriformes Alaudidae Eremophila alpestris
+Swamp Sparrow: Passeriformes Passerellidae Melospiza georgiana
+Nashville Warbler: Passeriformes Parulidae Leiothlypis ruficapilla
+Goldcrest: Passeriformes Regulidae Regulus regulus
+Eastern Wood-Pewee: Passeriformes Tyrannidae Contopus virens
+Redhead: Anseriformes Anatidae Aythya americana
+American Tree Sparrow: Passeriformes Passerellidae Spizelloides arborea
+Fox Sparrow: Passeriformes Passerellidae Passerella iliaca
+Black-tailed Godwit: Charadriiformes Scolopacidae Limosa limosa
+Marbled Godwit: Charadriiformes Scolopacidae Limosa fedoa
+Ladder-backed Woodpecker: Piciformes Picidae Dryobates scalaris
+Greater Scaup: Anseriformes Anatidae Aythya marila
+Blue-gray Tanager: Passeriformes Thraupidae Thraupis episcopus
+Eurasian Skylark: Passeriformes Alaudidae Alauda arvensis
+Magnolia Warbler: Passeriformes Parulidae Setophaga magnolia
+Common Swift: Apodiformes Apodidae Apus apus
+Common Murre: Charadriiformes Alcidae Uria aalge
+Red Crossbill: Passeriformes Fringillidae Loxia curvirostra
+Ovenbird: Passeriformes Parulidae Seiurus aurocapilla
+Broad-billed Hummingbird: Apodiformes Trochilidae Cynanthus latirostris
+Eurasian Green Woodpecker: Piciformes Picidae Picus viridis
+Black-throated Green Warbler: Passeriformes Parulidae Setophaga virens
+Social Flycatcher: Passeriformes Tyrannidae Myiozetetes similis
+Eurasian Treecreeper: Passeriformes Certhiidae Certhia familiaris
+Redwing: Passeriformes Turdidae Turdus iliacus
+Bonaparte's Gull: Charadriiformes Laridae Chroicocephalus philadelphia
+Scarlet Tanager: Passeriformes Cardinalidae Piranga olivacea
+Light-vented Bulbul: Passeriformes Pycnonotidae Pycnonotus sinensis
+Chestnut-backed Chickadee: Passeriformes Paridae Poecile rufescens
+Heermann's Gull: Charadriiformes Laridae Larus heermanni
+Common Ringed Plover: Charadriiformes Charadriidae Charadrius hiaticula
+Eurasian Curlew: Charadriiformes Scolopacidae Numenius arquata
+Ruddy Ground Dove: Columbiformes Columbidae Columbina talpacoti
+Australian Pelican: Pelecaniformes Pelecanidae Pelecanus conspicillatus
+Orchard Oriole: Passeriformes Icteridae Icterus spurius
+Long-tailed Duck: Anseriformes Anatidae Clangula hyemalis
+Red-whiskered Bulbul: Passeriformes Pycnonotidae Pycnonotus jocosus
+Purple Heron: Pelecaniformes Ardeidae Ardea purpurea
+Long-billed Curlew: Charadriiformes Scolopacidae Numenius americanus
+Tennessee Warbler: Passeriformes Parulidae Leiothlypis peregrina
+Brant: Anseriformes Anatidae Branta bernicla
+Pied Avocet: Charadriiformes Recurvirostridae Recurvirostra avosetta
+American Oystercatcher: Charadriiformes Haematopodidae Haematopus palliatus
+Crested Pigeon: Columbiformes Columbidae Ocyphaps lophotes
+Grey Fantail: Passeriformes Rhipiduridae Rhipidura albiscapa
+Oriental Turtle-Dove: Columbiformes Columbidae Streptopelia orientalis
+Willow Warbler: Passeriformes Phylloscopidae Phylloscopus trochilus
+Yellow-headed Blackbird: Passeriformes Icteridae Xanthocephalus xanthocephalus
+American Black Duck: Anseriformes Anatidae Anas rubripes
+Brambling: Passeriformes Fringillidae Fringilla montifringilla
+Townsend's Warbler: Passeriformes Parulidae Setophaga townsendi
+Ruffed Grouse: Galliformes Phasianidae Bonasa umbellus
+Common Cuckoo: Cuculiformes Cuculidae Cuculus canorus
+Black Skimmer: Charadriiformes Laridae Rynchops niger
+Green Sandpiper: Charadriiformes Scolopacidae Tringa ochropus
+Rufous Hornero: Passeriformes Furnariidae Furnarius rufus
+Dusky Moorhen: Gruiformes Rallidae Gallinula tenebrosa
+Clay-colored Thrush: Passeriformes Turdidae Turdus grayi
+Sharp-shinned Hawk: Accipitriformes Accipitridae Accipiter striatus
+Sandwich Tern: Charadriiformes Laridae Thalasseus sandvicensis
+Common Snipe: Charadriiformes Scolopacidae Gallinago gallinago
+Field Sparrow: Passeriformes Passerellidae Spizella pusilla
+Welcome Swallow: Passeriformes Hirundinidae Hirundo neoxena
+Australian Brushturkey: Galliformes Megapodiidae Alectura lathami
+Eastern Screech-Owl: Strigiformes Strigidae Megascops asio
+Canyon Towhee: Passeriformes Passerellidae Melozone fusca
+White-tailed Kite: Accipitriformes Accipitridae Elanus leucurus
+White-eyed Vireo: Passeriformes Vireonidae Vireo griseus
+Southern House Wren: Passeriformes Troglodytidae Troglodytes musculus
+Wilson's Snipe: Charadriiformes Scolopacidae Gallinago delicata
+Red Wattlebird: Passeriformes Meliphagidae Anthochaera carunculata
+Black-chinned Hummingbird: Apodiformes Trochilidae Archilochus alexandri
+Western Grebe: Podicipediformes Podicipedidae Aechmophorus occidentalis
+Mistle Thrush: Passeriformes Turdidae Turdus viscivorus
+Eastern Spot-billed Duck: Anseriformes Anatidae Anas zonorhyncha
+Golden Eagle: Accipitriformes Accipitridae Aquila chrysaetos
+Mississippi Kite: Accipitriformes Accipitridae Ictinia mississippiensis
+American Pipit: Passeriformes Motacillidae Anthus rubescens
+Marsh Tit: Passeriformes Paridae Poecile palustris
+Eurasian Spoonbill: Pelecaniformes Threskiornithidae Platalea leucorodia
+Bank Swallow: Passeriformes Hirundinidae Riparia riparia
+Chestnut-sided Warbler: Passeriformes Parulidae Setophaga pensylvanica
+Large-billed Crow: Passeriformes Corvidae Corvus macrorhynchos
+Bananaquit: Passeriformes Thraupidae Coereba flaveola
+Canada Jay: Passeriformes Corvidae Perisoreus canadensis
+Harris's Hawk: Accipitriformes Accipitridae Parabuteo unicinctus
+Corn Bunting: Passeriformes Emberizidae Emberiza calandra
+Black Oystercatcher: Charadriiformes Haematopodidae Haematopus bachmani
+New Zealand Pigeon: Columbiformes Columbidae Hemiphaga novaeseelandiae
+Long-eared Owl: Strigiformes Strigidae Asio otus
+Rough-legged Hawk: Accipitriformes Accipitridae Buteo lagopus
+Brandt's Cormorant: Suliformes Phalacrocoracidae Urile penicillatus
+Phainopepla: Passeriformes Ptiliogonatidae Phainopepla nitens
+Sacred Kingfisher: Coraciiformes Alcedinidae Todiramphus sanctus
+Shiny Cowbird: Passeriformes Icteridae Molothrus bonariensis
+Oriental Magpie: Passeriformes Corvidae Pica serica
+Tropical Mockingbird: Passeriformes Mimidae Mimus gilvus
+Black Woodpecker: Piciformes Picidae Dryocopus martius
+Eurasian Whimbrel: Charadriiformes Scolopacidae Numenius phaeopus
+Black Drongo: Passeriformes Dicruridae Dicrurus macrocercus
+Allen's Hummingbird: Apodiformes Trochilidae Selasphorus sasin
+Grey Butcherbird: Passeriformes Artamidae Cracticus torquatus
+Helmeted Guineafowl: Galliformes Numididae Numida meleagris
+Mountain Bluebird: Passeriformes Turdidae Sialia currucoides
+Australian King Parrot: Psittaciformes Psittaculidae Alisterus scapularis
+Pied Currawong: Passeriformes Artamidae Strepera graculina
+Chalk-browed Mockingbird: Passeriformes Mimidae Mimus saturninus
+Canvasback: Anseriformes Anatidae Aythya valisineria
+Yellow-headed Caracara: Falconiformes Falconidae Daptrius chimachima
+Purple Gallinule: Gruiformes Rallidae Porphyrio martinica
+Greater Crested Tern: Charadriiformes Laridae Thalasseus bergii
+New Holland Honeyeater: Passeriformes Meliphagidae Phylidonyris novaehollandiae
+Nuttall's Woodpecker: Piciformes Picidae Dryobates nuttallii
+Red-vented Bulbul: Passeriformes Pycnonotidae Pycnonotus cafer
+Ash-throated Flycatcher: Passeriformes Tyrannidae Myiarchus cinerascens
+Silvereye: Passeriformes Zosteropidae Zosterops lateralis
+Cactus Wren: Passeriformes Troglodytidae Campylorhynchus brunneicapillus
+Reddish Egret: Pelecaniformes Ardeidae Egretta rufescens
+Western Sandpiper: Charadriiformes Scolopacidae Calidris mauri
+Garganey: Anseriformes Anatidae Spatula querquedula
+Tundra Swan: Anseriformes Anatidae Cygnus columbianus
+Red-crested Cardinal: Passeriformes Thraupidae Paroaria coronata
+Groove-billed Ani: Cuculiformes Cuculidae Crotophaga sulcirostris
+White-breasted Waterhen: Gruiformes Rallidae Amaurornis phoenicurus
+Eastern Rosella: Psittaciformes Psittaculidae Platycercus eximius
+House Crow: Passeriformes Corvidae Corvus splendens
+Red-crested Pochard: Anseriformes Anatidae Netta rufina
+Bullock's Oriole: Passeriformes Icteridae Icterus bullockii
+Brahminy Kite: Accipitriformes Accipitridae Haliastur indus
+Red-necked Grebe: Podicipediformes Podicipedidae Podiceps grisegena
+Verdin: Passeriformes Remizidae Auriparus flaviceps
+Rock Wren: Passeriformes Troglodytidae Salpinctes obsoletus
+Little Heron: Pelecaniformes Ardeidae Butorides atricapilla
+Rufous Hummingbird: Apodiformes Trochilidae Selasphorus rufus
+Vesper Sparrow: Passeriformes Passerellidae Pooecetes gramineus
+Black-throated Sparrow: Passeriformes Passerellidae Amphispiza bilineata
+Eastern Meadowlark: Passeriformes Icteridae Sturnella magna
+Siberian Stonechat: Passeriformes Muscicapidae Saxicola maurus
+Eastern Yellow Robin: Passeriformes Petroicidae Eopsaltria australis
+White-bellied Sea-Eagle: Accipitriformes Accipitridae Icthyophaga leucogaster
+Rufous-bellied Thrush: Passeriformes Turdidae Turdus rufiventris
+Gambel's Quail: Galliformes Odontophoridae Callipepla gambelii
+Mountain Chickadee: Passeriformes Paridae Poecile gambeli
+Violet-green Swallow: Passeriformes Hirundinidae Tachycineta thalassina
+Snow Bunting: Passeriformes Calcariidae Plectrophenax nivalis
+Crested Lark: Passeriformes Alaudidae Galerida cristata
+Asian Tit: Passeriformes Paridae Parus cinereus
+Blackburnian Warbler: Passeriformes Parulidae Setophaga fusca
+Black Tern: Charadriiformes Laridae Chlidonias niger
+Cape May Warbler: Passeriformes Parulidae Setophaga tigrina
+Palm Tanager: Passeriformes Thraupidae Thraupis palmarum
+Semipalmated Sandpiper: Charadriiformes Scolopacidae Calidris pusilla
+Chimango Caracara: Falconiformes Falconidae Daptrius chimango
+Pacific Golden-Plover: Charadriiformes Charadriidae Pluvialis fulva
+Bronzed Cowbird: Passeriformes Icteridae Molothrus aeneus
+Wood Thrush: Passeriformes Turdidae Hylocichla mustelina
+Harlequin Duck: Anseriformes Anatidae Histrionicus histrionicus
+Band-tailed Pigeon: Columbiformes Columbidae Patagioenas fasciata
+Gila Woodpecker: Piciformes Picidae Melanerpes uropygialis
+Bay-breasted Warbler: Passeriformes Parulidae Setophaga castanea
+Little Black Cormorant: Suliformes Phalacrocoracidae Phalacrocorax sulcirostris
+Yellow-vented Bulbul: Passeriformes Pycnonotidae Pycnonotus goiavier
+Australasian Darter: Suliformes Anhingidae Anhinga novaehollandiae
+Daurian Redstart: Passeriformes Muscicapidae Phoenicurus auroreus
+Western Wood-Pewee: Passeriformes Tyrannidae Contopus sordidulus
+Great Gray Shrike: Passeriformes Laniidae Lanius excubitor
+Black-winged Kite: Accipitriformes Accipitridae Elanus caeruleus
+Blue-headed Vireo: Passeriformes Vireonidae Vireo solitarius
+European Honey-buzzard: Accipitriformes Accipitridae Pernis apivorus
+Malayan Night Heron: Pelecaniformes Ardeidae Gorsachius melanolophus
+Yellow-tailed Black Cockatoo: Psittaciformes Cacatuidae Zanda funerea
+Short-eared Owl: Strigiformes Strigidae Asio flammeus
+Oak Titmouse: Passeriformes Paridae Baeolophus inornatus
+Costa's Hummingbird: Apodiformes Trochilidae Calypte costae
+White-throated Dipper: Passeriformes Cinclidae Cinclus cinclus
+Sardinian Warbler: Passeriformes Sylviidae Curruca melanocephala
+Long-tailed Shrike: Passeriformes Laniidae Lanius schach
+Common Nighthawk: Caprimulgiformes Caprimulgidae Chordeiles minor
+Evening Grosbeak: Passeriformes Fringillidae Hesperiphona vespertina
+Pectoral Sandpiper: Charadriiformes Scolopacidae Calidris melanotos
+Smooth-billed Ani: Cuculiformes Cuculidae Crotophaga ani
+European Shag: Suliformes Phalacrocoracidae Gulosus aristotelis
+Red-wattled Lapwing: Charadriiformes Charadriidae Vanellus indicus
+American Barn Owl: Strigiformes Tytonidae Tyto furcata
+Sedge Warbler: Passeriformes Acrocephalidae Acrocephalus schoenobaenus
+Northern Waterthrush: Passeriformes Parulidae Parkesia noveboracensis
+Little Corella: Psittaciformes Cacatuidae Cacatua sanguinea
+Snowy Plover: Charadriiformes Charadriidae Anarhynchus nivosus
+Ringed Kingfisher: Coraciiformes Alcedinidae Megaceryle torquata
+Yellow-billed Cuckoo: Cuculiformes Cuculidae Coccyzus americanus
+Whiskered Tern: Charadriiformes Laridae Chlidonias hybrida
+Hen Harrier: Accipitriformes Accipitridae Circus cyaneus
+Booted Eagle: Accipitriformes Accipitridae Hieraaetus pennatus
+Golden Whistler: Passeriformes Pachycephalidae Pachycephala pectoralis
+Bar-tailed Godwit: Charadriiformes Scolopacidae Limosa lapponica
+Green Kingfisher: Coraciiformes Alcedinidae Chloroceryle americana
+Long-billed Dowitcher: Charadriiformes Scolopacidae Limnodromus scolopaceus
+Prothonotary Warbler: Passeriformes Parulidae Protonotaria citrea
+Black-throated Blue Warbler: Passeriformes Parulidae Setophaga caerulescens
+Black-legged Kittiwake: Charadriiformes Laridae Rissa tridactyla
+Red-necked Phalarope: Charadriiformes Scolopacidae Phalaropus lobatus
+Common Bulbul: Passeriformes Pycnonotidae Pycnonotus barbatus
+Grey-headed Woodpecker: Piciformes Picidae Picus canus
+Pelagic Cormorant: Suliformes Phalacrocoracidae Urile pelagicus
+Lesser Whitethroat: Passeriformes Sylviidae Curruca curruca
+Eurasian Hobby: Falconiformes Falconidae Falco subbuteo
+Cackling Goose: Anseriformes Anatidae Branta hutchinsii
+Woodhouse's Scrub-Jay: Passeriformes Corvidae Aphelocoma woodhouseii
+Javan Myna: Passeriformes Sturnidae Acridotheres javanicus
+Lazuli Bunting: Passeriformes Cardinalidae Passerina amoena
+Varied Thrush: Passeriformes Turdidae Ixoreus naevius
+Crested Tit: Passeriformes Paridae Lophophanes cristatus
+Common Ground Dove: Columbiformes Columbidae Columbina passerina
+Wilson's Phalarope: Charadriiformes Scolopacidae Phalaropus tricolor
+Red-throated Loon: Gaviiformes Gaviidae Gavia stellata
+Blue Rock-Thrush: Passeriformes Muscicapidae Monticola solitarius
+Lesser Spotted Woodpecker: Piciformes Picidae Dryobates minor
+African Sacred Ibis: Pelecaniformes Threskiornithidae Threskiornis aethiopicus
+Common Squirrel-Cuckoo: Cuculiformes Cuculidae Piaya cayana
+Glaucous-winged Gull: Charadriiformes Laridae Larus glaucescens
+Dickcissel: Passeriformes Cardinalidae Spiza americana
+Clay-colored Sparrow: Passeriformes Passerellidae Spizella pallida
+Hadeda Ibis: Pelecaniformes Threskiornithidae Bostrychia hagedash
+Cocoi Heron: Pelecaniformes Ardeidae Ardea cocoi
+Short-billed Gull: Charadriiformes Laridae Larus brachyrhynchus
+Pied Kingfisher: Coraciiformes Alcedinidae Ceryle rudis
+Pied Cormorant: Suliformes Phalacrocoracidae Phalacrocorax varius
+Chestnut Teal: Anseriformes Anatidae Anas castanea
+Crested Serpent-Eagle: Accipitriformes Accipitridae Spilornis cheela
+Brown Shrike: Passeriformes Laniidae Lanius cristatus
+Northern Fulmar: Procellariiformes Procellariidae Fulmarus glacialis
+Red-breasted Sapsucker: Piciformes Picidae Sphyrapicus ruber
+Kentish Plover: Charadriiformes Charadriidae Anarhynchus alexandrinus
+Indian Pond-Heron: Pelecaniformes Ardeidae Ardeola grayii
+Gray Shrikethrush: Passeriformes Pachycephalidae Colluricincla harmonica
+Zitting Cisticola: Passeriformes Cisticolidae Cisticola juncidis
+Short-toed Snake-Eagle: Accipitriformes Accipitridae Circaetus gallicus
+Snail Kite: Accipitriformes Accipitridae Rostrhamus sociabilis
+Least Tern: Charadriiformes Laridae Sternula antillarum
+Franklin's Gull: Charadriiformes Laridae Leucophaeus pipixcan
+Asian Openbill: Ciconiiformes Ciconiidae Anastomus oscitans
+Sora: Gruiformes Rallidae Porzana carolina
+Spotless Starling: Passeriformes Sturnidae Sturnus unicolor
+Pine Grosbeak: Passeriformes Fringillidae Pinicola enucleator
+Piping Plover: Charadriiformes Charadriidae Charadrius melodus
+Citrine Wagtail: Passeriformes Motacillidae Motacilla citreola
+Cattle Tyrant: Passeriformes Tyrannidae Machetornis rixosa
+Pied Stilt: Charadriiformes Recurvirostridae Himantopus leucocephalus
+White-backed Woodpecker: Piciformes Picidae Dendrocopos leucotos
+Barrow's Goldeneye: Anseriformes Anatidae Bucephala islandica
+Royal Spoonbill: Pelecaniformes Threskiornithidae Platalea regia
+Swan Goose: Anseriformes Anatidae Anser cygnoides
+Mexican Duck: Anseriformes Anatidae Anas diazi
+Olympic Gull: Charadriiformes Laridae Larus glaucescens × occidentalis
+Middle Spotted Woodpecker: Piciformes Picidae Dendrocoptes medius
+Wattled Jacana: Charadriiformes Jacanidae Jacana jacana
+Gray Partridge: Galliformes Phasianidae Perdix perdix
+Yellow-throated Warbler: Passeriformes Parulidae Setophaga dominica
+Plain Chachalaca: Galliformes Cracidae Ortalis vetula
+Rufous-tailed Hummingbird: Apodiformes Trochilidae Amazilia tzacatl
+Brown-eared Bulbul: Passeriformes Pycnonotidae Hypsipetes amaurotis
+California Thrasher: Passeriformes Mimidae Toxostoma redivivum
+Black-collared Starling: Passeriformes Sturnidae Gracupica nigricollis
+Asian Koel: Cuculiformes Cuculidae Eudynamys scolopaceus
+Gray Hawk: Accipitriformes Accipitridae Buteo plagiatus
+Tūī: Passeriformes Meliphagidae Prosthemadera novaeseelandiae
+Green Jay: Passeriformes Corvidae Cyanocorax yncas
+Common Rosefinch: Passeriformes Fringillidae Carpodacus erythrinus
+Black-crested Titmouse: Passeriformes Paridae Baeolophus atricristatus
+Fork-tailed Flycatcher: Passeriformes Tyrannidae Tyrannus savana
+Bobolink: Passeriformes Icteridae Dolichonyx oryzivorus
+Rufous-backed Robin: Passeriformes Turdidae Turdus rufopalliatus
+Yellow-breasted Chat: Passeriformes Icteridae Icteria virens
+Red-browed Finch: Passeriformes Estrildidae Neochmia temporalis
+Blackpoll Warbler: Passeriformes Parulidae Setophaga striata
+Pigeon Guillemot: Charadriiformes Alcidae Cepphus columba
+Asian Green Bee-eater: Coraciiformes Meropidae Merops orientalis
+Bare-faced Ibis: Pelecaniformes Threskiornithidae Phimosus infuscatus
+White-tipped Dove: Columbiformes Columbidae Leptotila verreauxi
+White-rumped Shama: Passeriformes Muscicapidae Copsychus malabaricus
+Western Flycatcher: Passeriformes Tyrannidae Empidonax difficilis
+White-browed Scrubwren: Passeriformes Acanthizidae Sericornis frontalis
+Common Waxbill: Passeriformes Estrildidae Estrilda astrild
+Swallow-tailed Kite: Accipitriformes Accipitridae Elanoides forficatus
+Little Stint: Charadriiformes Scolopacidae Calidris minuta
+Oriental Honey-buzzard: Accipitriformes Accipitridae Pernis ptilorhynchus
+Ferruginous Pygmy-Owl: Strigiformes Strigidae Glaucidium brasilianum
+Eurasian Goshawk: Accipitriformes Accipitridae Astur gentilis
+Australasian Grebe: Podicipediformes Podicipedidae Tachybaptus novaehollandiae
+Red-rumped Parrot: Psittaciformes Psittaculidae Psephotus haematonotus
+American Dipper: Passeriformes Cinclidae Cinclus mexicanus
+Short-toed Treecreeper: Passeriformes Certhiidae Certhia brachydactyla
+Black Turnstone: Charadriiformes Scolopacidae Arenaria melanocephala
+Montagu's Harrier: Accipitriformes Accipitridae Circus pygargus
+Picazuro Pigeon: Columbiformes Columbidae Patagioenas picazuro
+Eurasian Golden Oriole: Passeriformes Oriolidae Oriolus oriolus
+Hooded Warbler: Passeriformes Parulidae Setophaga citrina
+Blacksmith Lapwing: Charadriiformes Charadriidae Vanellus armatus
+Sayaca Tanager: Passeriformes Thraupidae Thraupis sayaca
+Rusty Blackbird: Passeriformes Icteridae Euphagus carolinus
+New Zealand Fantail: Passeriformes Rhipiduridae Rhipidura fuliginosa
+Blue-black Grassquit: Passeriformes Thraupidae Volatinia jacarina
+Grey Teal: Anseriformes Anatidae Anas gracilis
+Stock Dove: Columbiformes Columbidae Columba oenas
+Australasian Figbird: Passeriformes Oriolidae Sphecotheres vieilloti
+Common Bronzewing: Columbiformes Columbidae Phaps chalcoptera
+Iceland Gull: Charadriiformes Laridae Larus glaucoides
+Black-faced Cuckooshrike: Passeriformes Campephagidae Coracina novaehollandiae
+Little Cormorant: Suliformes Phalacrocoracidae Microcarbo niger
+Brown Thornbill: Passeriformes Acanthizidae Acanthiza pusilla
+Squacco Heron: Pelecaniformes Ardeidae Ardeola ralloides
+Least Grebe: Podicipediformes Podicipedidae Tachybaptus dominicus
+Swinhoe's White-eye: Passeriformes Zosteropidae Zosterops simplex
+Striated Heron: Pelecaniformes Ardeidae Butorides striata
+Italian Sparrow: Passeriformes Passeridae Passer italiae
+Prairie Warbler: Passeriformes Parulidae Setophaga discolor
+Plain Prinia: Passeriformes Cisticolidae Prinia inornata
+Black Stork: Ciconiiformes Ciconiidae Ciconia nigra
+American Woodcock: Charadriiformes Scolopacidae Scolopax minor
+Common Nightingale: Passeriformes Muscicapidae Luscinia megarhynchos
+Northern Jacana: Charadriiformes Jacanidae Jacana spinosa
+Veery: Passeriformes Turdidae Catharus fuscescens
+Eastern Warbling Vireo: Passeriformes Vireonidae Vireo gilvus
+Pygmy Nuthatch: Passeriformes Sittidae Sitta pygmaea
+Common Firecrest: Passeriformes Regulidae Regulus ignicapilla
+Clark's Nutcracker: Passeriformes Corvidae Nucifraga columbiana
+Fish Crow: Passeriformes Corvidae Corvus ossifragus
+Pied Oystercatcher: Charadriiformes Haematopodidae Haematopus longirostris
+Ornate Sunbird: Passeriformes Nectariniidae Cinnyris ornatus
+Blue-faced Honeyeater: Passeriformes Meliphagidae Entomyzon cyanotis
+Lineated Woodpecker: Piciformes Picidae Dryocopus lineatus
+White-faced Whistling-Duck: Anseriformes Anatidae Dendrocygna viduata
+Common Tailorbird: Passeriformes Cisticolidae Orthotomus sutorius
+Guira Cuckoo: Cuculiformes Cuculidae Guira guira
+American Bittern: Pelecaniformes Ardeidae Botaurus lentiginosus
+Townsend's Solitaire: Passeriformes Turdidae Myadestes townsendi
+Pacific Reef Heron: Pelecaniformes Ardeidae Egretta sacra
+Green-barred Woodpecker: Piciformes Picidae Colaptes melanochloros
+Common Ostrich: Struthioniformes Struthionidae Struthio camelus
+Olive-sided Flycatcher: Passeriformes Tyrannidae Contopus cooperi
+Rainbow Bee-eater: Coraciiformes Meropidae Merops ornatus
+White-winged Scoter: Anseriformes Anatidae Melanitta deglandi
+Chimney Swift: Apodiformes Apodidae Chaetura pelagica
+Razorbill: Charadriiformes Alcidae Alca torda
+Pyrrhuloxia: Passeriformes Cardinalidae Cardinalis sinuatus
+Wedge-tailed Eagle: Accipitriformes Accipitridae Aquila audax
+Whistling Kite: Accipitriformes Accipitridae Haliastur sphenurus
+Blyth's Reed Warbler: Passeriformes Acrocephalidae Acrocephalus dumetorum
+Black-throated Gray Warbler: Passeriformes Parulidae Setophaga nigrescens
+African Fish-Eagle: Accipitriformes Accipitridae Icthyophaga vocifer
+Red Knot: Charadriiformes Scolopacidae Calidris canutus
+Common Black Hawk: Accipitriformes Accipitridae Buteogallus anthracinus
+Collared Kingfisher: Coraciiformes Alcedinidae Todiramphus chloris
+Bush Stone-curlew: Charadriiformes Burhinidae Burhinus grallarius
+Yellow-billed Chough: Passeriformes Corvidae Pyrrhocorax graculus
+Bare-throated Tiger-Heron: Pelecaniformes Ardeidae Tigrisoma mexicanum
+Cinereous Vulture: Accipitriformes Accipitridae Aegypius monachus
+Great Thrush: Passeriformes Turdidae Turdus fuscater
+Satin Bowerbird: Passeriformes Ptilonorhynchidae Ptilonorhynchus violaceus
+European Roller: Coraciiformes Coraciidae Coracias garrulus
+Rufous Whistler: Passeriformes Pachycephalidae Pachycephala rufiventris
+American Flamingo: Phoenicopteriformes Phoenicopteridae Phoenicopterus ruber
+Red-eyed Dove: Columbiformes Columbidae Streptopelia semitorquata
+Gray-headed Swamphen: Gruiformes Rallidae Porphyrio poliocephalus
+Altamira Oriole: Passeriformes Icteridae Icterus gularis
+Woodchat Shrike: Passeriformes Laniidae Lanius senator
+Eastern Spinebill: Passeriformes Meliphagidae Acanthorhynchus tenuirostris
+Pacific Swallow: Passeriformes Hirundinidae Hirundo javanica
+Eurasian Wryneck: Piciformes Picidae Jynx torquilla
+Water Pipit: Passeriformes Motacillidae Anthus spinoletta
+Snowy Owl: Strigiformes Strigidae Bubo scandiacus
+Winter Wren: Passeriformes Troglodytidae Nannus hiemalis
+Little Wattlebird: Passeriformes Meliphagidae Anthochaera chrysoptera
+Blue-tailed Bee-eater: Coraciiformes Meropidae Merops philippinus
+Yellow-faced Honeyeater: Passeriformes Meliphagidae Caligavis chrysops
+Reed Cormorant: Suliformes Phalacrocoracidae Microcarbo africanus
+Short-billed Dowitcher: Charadriiformes Scolopacidae Limnodromus griseus
+Paradise Shelduck: Anseriformes Anatidae Tadorna variegata
+Pale-breasted Thrush: Passeriformes Turdidae Turdus leucomelas
+Fork-tailed Drongo: Passeriformes Dicruridae Dicrurus adsimilis
+Cirl Bunting: Passeriformes Emberizidae Emberiza cirlus
+Brown Honeyeater: Passeriformes Meliphagidae Lichmera indistincta
+Scarlet Macaw: Psittaciformes Psittacidae Ara macao
+Pygmy Cormorant: Suliformes Phalacrocoracidae Microcarbo pygmaeus
+Keel-billed Toucan: Piciformes Ramphastidae Ramphastos sulfuratus
+Pied Butcherbird: Passeriformes Artamidae Cracticus nigrogularis
+Little Tern: Charadriiformes Laridae Sternula albifrons
+Azure-winged Magpie: Passeriformes Corvidae Cyanopica cyanus
+Grasshopper Sparrow: Passeriformes Passerellidae Ammodramus savannarum
+Black Guillemot: Charadriiformes Alcidae Cepphus grylle
+Scarlet-rumped Tanager: Passeriformes Thraupidae Ramphocelus passerinii
+Black Bulbul: Passeriformes Pycnonotidae Hypsipetes leucocephalus
+Curlew Sandpiper: Charadriiformes Scolopacidae Calidris ferruginea
+Marsh Sandpiper: Charadriiformes Scolopacidae Tringa stagnatilis
+Lewin's Honeyeater: Passeriformes Meliphagidae Meliphaga lewinii
+Brown-headed Nuthatch: Passeriformes Sittidae Sitta pusilla
+Western Marsh Wren: Passeriformes Troglodytidae Cistothorus paludicola
+European Turtle-Dove: Columbiformes Columbidae Streptopelia turtur
+Medium Egret: Pelecaniformes Ardeidae Ardea intermedia
+Cinnamon-rumped Seedeater: Passeriformes Thraupidae Sporophila torqueola
+Common Reed Warbler: Passeriformes Acrocephalidae Acrocephalus scirpaceus
+Rufescent Tiger-Heron: Pelecaniformes Ardeidae Tigrisoma lineatum
+Northern Bobwhite: Galliformes Odontophoridae Colinus virginianus
+Long-tailed Rosefinch: Passeriformes Fringillidae Carpodacus sibiricus
+Nankeen Kestrel: Falconiformes Falconidae Falco cenchroides
+Straw-necked Ibis: Pelecaniformes Threskiornithidae Threskiornis spinicollis
+Arctic Tern: Charadriiformes Laridae Sterna paradisaea
+White-cheeked Starling: Passeriformes Sturnidae Spodiopsar cineraceus
+Asian Glossy Starling: Passeriformes Sturnidae Aplonis panayensis
+Broad-tailed Hummingbird: Apodiformes Trochilidae Selasphorus platycercus
+Black-naped Oriole: Passeriformes Oriolidae Oriolus chinensis
+Gull-billed Tern: Charadriiformes Laridae Gelochelidon nilotica
+Turquoise-browed Motmot: Coraciiformes Momotidae Eumomota superciliosa
+Pied Crow: Passeriformes Corvidae Corvus albus
+Spotted Redshank: Charadriiformes Scolopacidae Tringa erythropus
+Baird's Sandpiper: Charadriiformes Scolopacidae Calidris bairdii
+Blue-footed Booby: Suliformes Sulidae Sula nebouxii
+Painted Stork: Ciconiiformes Ciconiidae Mycteria leucocephala
+Hepatic Tanager: Passeriformes Cardinalidae Piranga flava
+Black-headed Heron: Pelecaniformes Ardeidae Ardea melanocephala
+Lesson's Motmot: Coraciiformes Momotidae Momotus lessonii
+Least Flycatcher: Passeriformes Tyrannidae Empidonax minimus
+Sooty-headed Bulbul: Passeriformes Pycnonotidae Pycnonotus aurigaster
+Northern Nutcracker: Passeriformes Corvidae Nucifraga caryocatactes
+Coppersmith Barbet: Piciformes Megalaimidae Psilopogon haemacephalus
+Crested Myna: Passeriformes Sturnidae Acridotheres cristatellus
+Louisiana Waterthrush: Passeriformes Parulidae Parkesia motacilla
+Yellow-billed Teal: Anseriformes Anatidae Anas flavirostris
+Red-legged Partridge: Galliformes Phasianidae Alectoris rufa
+Black Scoter: Anseriformes Anatidae Melanitta americana
+Southern Masked Weaver: Passeriformes Ploceidae Ploceus velatus
+Western Warbling Vireo: Passeriformes Vireonidae Vireo swainsoni
+Greater Coucal: Cuculiformes Cuculidae Centropus sinensis
+Pacific Wren: Passeriformes Troglodytidae Nannus pacificus
+Lilac-breasted Roller: Coraciiformes Coraciidae Coracias caudatus
+Chinese Pond-Heron: Pelecaniformes Ardeidae Ardeola bacchus
+Amazon Kingfisher: Coraciiformes Alcedinidae Chloroceryle amazona
+Thrush Nightingale: Passeriformes Muscicapidae Luscinia luscinia
+Masked Water-Tyrant: Passeriformes Tyrannidae Fluvicola nengeta
+White-plumed Honeyeater: Passeriformes Meliphagidae Ptilotula penicillata
+Eurasian Crag-Martin: Passeriformes Hirundinidae Ptyonoprogne rupestris
+Yellow-throated Toucan: Piciformes Ramphastidae Ramphastos ambiguus
+Streak-backed Oriole: Passeriformes Icteridae Icterus pustulatus
+Emu: Casuariiformes Casuariidae Dromaius novaehollandiae
+Variable Oystercatcher: Charadriiformes Haematopodidae Haematopus unicolor
+Red-billed Chough: Passeriformes Corvidae Pyrrhocorax pyrrhocorax
+Northern Shrike: Passeriformes Laniidae Lanius borealis
+Oriental Pied Hornbill: Bucerotiformes Bucerotidae Anthracoceros albirostris
+Pacific Black Duck × Mallard: Anseriformes Anatidae Anas superciliosa × platyrhynchos
+Spruce Grouse: Galliformes Phasianidae Canachites canadensis
+European Golden-Plover: Charadriiformes Charadriidae Pluvialis apricaria
+Southern Fiscal: Passeriformes Laniidae Lanius collaris
+Rufous-crowned Sparrow: Passeriformes Passerellidae Aimophila ruficeps
+Streaked Flycatcher: Passeriformes Tyrannidae Myiodynastes maculatus
+Great Reed Warbler: Passeriformes Acrocephalidae Acrocephalus arundinaceus
+Shikra: Accipitriformes Accipitridae Tachyspiza badia
+Berylline Hummingbird: Apodiformes Trochilidae Saucerottia beryllina
+Brown Booby: Suliformes Sulidae Sula leucogaster
+Purple Sunbird: Passeriformes Nectariniidae Cinnyris asiaticus
+Stilt Sandpiper: Charadriiformes Scolopacidae Calidris himantopus
+Gray Kingbird: Passeriformes Tyrannidae Tyrannus dominicensis
+Mottled Duck: Anseriformes Anatidae Anas fulvigula
+Harris's Sparrow: Passeriformes Passerellidae Zonotrichia querula
+Elegant Tern: Charadriiformes Laridae Thalasseus elegans
+Collared Aracari: Piciformes Ramphastidae Pteroglossus torquatus
+Speckled Pigeon: Columbiformes Columbidae Columba guinea
+Gang-gang Cockatoo: Psittaciformes Cacatuidae Callocephalon fimbriatum
+White-backed Vulture: Accipitriformes Accipitridae Gyps africanus
+Pink-necked Green-Pigeon: Columbiformes Columbidae Treron vernans
+Red Collared-Dove: Columbiformes Columbidae Streptopelia tranquebarica
+Clark's Grebe: Podicipediformes Podicipedidae Aechmophorus clarkii
+Boat-billed Flycatcher: Passeriformes Tyrannidae Megarynchus pitangua
+Spotted Pardalote: Passeriformes Pardalotidae Pardalotus punctatus
+Hooded Siskin: Passeriformes Fringillidae Spinus magellanicus
+Buff-banded Rail: Gruiformes Rallidae Gallirallus philippensis
+Mexican Jay: Passeriformes Corvidae Aphelocoma wollweberi
+Warbling White-eye: Passeriformes Zosteropidae Zosterops japonicus
+Creamy-bellied Thrush: Passeriformes Turdidae Turdus amaurochalinus
+Striated Pardalote: Passeriformes Pardalotidae Pardalotus striatus
+Cape Sparrow: Passeriformes Passeridae Passer melanurus
+Pacific Gull: Charadriiformes Laridae Larus pacificus
+Gray-breasted Martin: Passeriformes Hirundinidae Progne chalybea
+Smew: Anseriformes Anatidae Mergellus albellus
+Pin-tailed Whydah: Passeriformes Viduidae Vidua macroura
+Gray Treepie: Passeriformes Corvidae Dendrocitta formosae
+Short-tailed Hawk: Accipitriformes Accipitridae Buteo brachyurus
+Yellow-eyed Junco: Passeriformes Passerellidae Junco phaeonotus
+Blue-and-white Swallow: Passeriformes Hirundinidae Pygochelidon cyanoleuca
+Magellanic Penguin: Sphenisciformes Spheniscidae Spheniscus magellanicus
+Cape Wagtail: Passeriformes Motacillidae Motacilla capensis
+White-tailed Hawk: Accipitriformes Accipitridae Geranoaetus albicaudatus
+Oriental Dollarbird: Coraciiformes Coraciidae Eurystomus orientalis
+Campo Flicker: Piciformes Picidae Colaptes campestris
+White-necked Jacobin: Apodiformes Trochilidae Florisuga mellivora
+Glittering-bellied Emerald: Apodiformes Trochilidae Chlorostilbon lucidus
+Red-legged Honeycreeper: Passeriformes Thraupidae Cyanerpes cyaneus
+Masked Tityra: Passeriformes Tityridae Tityra semifasciata
+Eurasian Penduline-Tit: Passeriformes Remizidae Remiz pendulinus
+Grayish Baywing: Passeriformes Icteridae Agelaioides badius
+Sparkling Violetear: Apodiformes Trochilidae Colibri coruscans
+Speckled Mousebird: Coliiformes Coliidae Colius striatus
+Greater Racket-tailed Drongo: Passeriformes Dicruridae Dicrurus paradiseus
+Asian Brown Flycatcher: Passeriformes Muscicapidae Muscicapa dauurica
+Ferruginous Hawk: Accipitriformes Accipitridae Buteo regalis
+Montezuma Oropendola: Passeriformes Icteridae Psarocolius montezuma
+Green-tailed Towhee: Passeriformes Passerellidae Pipilo chlorurus
+Cassin's Finch: Passeriformes Fringillidae Haemorhous cassinii
+Red-crowned Amazon: Psittaciformes Psittacidae Amazona viridigenalis
+Blue Dacnis: Passeriformes Thraupidae Dacnis cayana
+Village Weaver: Passeriformes Ploceidae Ploceus cucullatus
+Common Pauraque: Caprimulgiformes Caprimulgidae Nyctidromus albicollis
+Red-necked Stint: Charadriiformes Scolopacidae Calidris ruficollis
+Hardhead: Anseriformes Anatidae Aythya australis
+Australian Ringneck: Psittaciformes Psittaculidae Barnardius zonarius
+Brown Jay: Passeriformes Corvidae Cyanocorax morio
+Black-tailed Gull: Charadriiformes Laridae Larus crassirostris
+Chukar: Galliformes Phasianidae Alectoris chukar
+Hutton's Vireo: Passeriformes Vireonidae Vireo huttoni
+Yellow-throated Vireo: Passeriformes Vireonidae Vireo flavifrons
+White-rumped Sandpiper: Charadriiformes Scolopacidae Calidris fuscicollis
+Canada Warbler: Passeriformes Parulidae Cardellina canadensis
+Glaucous Gull: Charadriiformes Laridae Larus hyperboreus
+Morelet's Seedeater: Passeriformes Thraupidae Sporophila morelleti
+Garden Warbler: Passeriformes Sylviidae Sylvia borin
+Red-knobbed Coot: Gruiformes Rallidae Fulica cristata
+Chinese Blackbird: Passeriformes Turdidae Turdus mandarinus
+Nankeen Night Heron: Pelecaniformes Ardeidae Nycticorax caledonicus
+Common Tody-Flycatcher: Passeriformes Tyrannidae Todirostrum cinereum
+Canyon Wren: Passeriformes Troglodytidae Catherpes mexicanus
+Brewer's Sparrow: Passeriformes Passerellidae Spizella breweri
+White-eyed Parakeet: Psittaciformes Psittacidae Psittacara leucophthalmus
+Eastern Yellow Wagtail: Passeriformes Motacillidae Motacilla tschutschensis
+Blue-and-yellow Macaw: Psittaciformes Psittacidae Ara ararauna
+Cinnamon Hummingbird: Apodiformes Trochilidae Amazilia rutila
+Red-crowned Woodpecker: Piciformes Picidae Melanerpes rubricapillus
+Red-winged Starling: Passeriformes Sturnidae Onychognathus morio
+Singing Honeyeater: Passeriformes Meliphagidae Gavicalis virescens
+Brown-throated Sunbird: Passeriformes Nectariniidae Anthreptes malacensis
+Fulvous Whistling-Duck: Anseriformes Anatidae Dendrocygna bicolor
+Wood Warbler: Passeriformes Phylloscopidae Phylloscopus sibilatrix
+New Zealand Bellbird: Passeriformes Meliphagidae Anthornis melanura
+Long-billed Corella: Psittaciformes Cacatuidae Cacatua tenuirostris
+Australian Raven: Passeriformes Corvidae Corvus coronoides
+Oriental Greenfinch: Passeriformes Fringillidae Chloris sinica
+White-throated Magpie-Jay: Passeriformes Corvidae Cyanocorax formosus
+Cape Weaver: Passeriformes Ploceidae Ploceus capensis
+Ural Owl: Strigiformes Strigidae Strix uralensis
+Virginia Rail: Gruiformes Rallidae Rallus limicola
+Red-footed Booby: Suliformes Sulidae Sula sula
+White-fronted Amazon: Psittaciformes Psittacidae Amazona albifrons
+Rock Bunting: Passeriformes Emberizidae Emberiza cia
+Temminck's Stint: Charadriiformes Scolopacidae Calidris temminckii
+Eastern Red-rumped Swallow: Passeriformes Hirundinidae Cecropis daurica
+Lapland Longspur: Passeriformes Calcariidae Calcarius lapponicus
+Gray Silky-flycatcher: Passeriformes Ptiliogonatidae Ptiliogonys cinereus
+White-cheeked Pintail: Anseriformes Anatidae Anas bahamensis
+Mallard × Muscovy Duck: Anseriformes Anatidae Anas platyrhynchos × Cairina moschata
+Long-legged Buzzard: Accipitriformes Accipitridae Buteo rufinus
+Syrian Woodpecker: Piciformes Picidae Dendrocopos syriacus
+Oriental Darter: Suliformes Anhingidae Anhinga melanogaster
+Noisy Friarbird: Passeriformes Meliphagidae Philemon corniculatus
+Green Honeycreeper: Passeriformes Thraupidae Chlorophanes spiza
+White-breasted Woodswallow: Passeriformes Artamidae Artamus leucorynchus
+Baya Weaver: Passeriformes Ploceidae Ploceus philippinus
+Hamerkop: Pelecaniformes Scopidae Scopus umbretta
+Marabou Stork: Ciconiiformes Ciconiidae Leptoptilos crumenifer
+Picuí Ground Dove: Columbiformes Columbidae Columbina picui
+Bearded Vulture: Accipitriformes Accipitridae Gypaetus barbatus
+Water Rail: Gruiformes Rallidae Rallus aquaticus
+Chilean Flamingo: Phoenicopteriformes Phoenicopteridae Phoenicopterus chilensis
+Brown-hooded Gull: Charadriiformes Laridae Chroicocephalus maculipennis
+Woodlark: Passeriformes Alaudidae Lullula arborea
+Red-lored Amazon: Psittaciformes Psittacidae Amazona autumnalis
+Crested Goshawk: Accipitriformes Accipitridae Lophospiza trivirgata
+Red-billed Blue-Magpie: Passeriformes Corvidae Urocissa erythroryncha
+Yellow-billed Pintail: Anseriformes Anatidae Anas georgica
+Olive-backed Pipit: Passeriformes Motacillidae Anthus hodgsoni
+Sooty Grouse: Galliformes Phasianidae Dendragapus fuliginosus
+Toco Toucan: Piciformes Ramphastidae Ramphastos toco
+Black Grouse: Galliformes Phasianidae Lyrurus tetrix
+Ross's Goose: Anseriformes Anatidae Anser rossii
+Lesser Whistling-Duck: Anseriformes Anatidae Dendrocygna javanica
+Violet-crowned Hummingbird: Apodiformes Trochilidae Ramosomyia violiceps
+White-throated Treecreeper: Passeriformes Climacteridae Cormobates leucophaea
+Cape Robin-Chat: Passeriformes Muscicapidae Dessonornis caffer
+Brazilian Teal: Anseriformes Anatidae Amazonetta brasiliensis
+Little Gull: Charadriiformes Laridae Hydrocoloeus minutus
+Wrentit: Passeriformes Paradoxornithidae Chamaea fasciata
+Buff-necked Ibis: Pelecaniformes Threskiornithidae Theristicus caudatus
+Arctic Loon: Gaviiformes Gaviidae Gavia arctica
+Red-tailed Black Cockatoo: Psittaciformes Cacatuidae Calyptorhynchus banksii
+Dusky Grouse: Galliformes Phasianidae Dendragapus obscurus
+Scarlet Robin: Passeriformes Petroicidae Petroica boodang
+Purple Sandpiper: Charadriiformes Scolopacidae Calidris maritima
+Black-shouldered Kite: Accipitriformes Accipitridae Elanus axillaris
+Thick-billed Euphonia: Passeriformes Fringillidae Euphonia laniirostris
+American Golden-Plover: Charadriiformes Charadriidae Pluvialis dominica
+Western Screech-Owl: Strigiformes Strigidae Megascops kennicottii
+Gray-cowled Wood-Rail: Gruiformes Rallidae Aramides cajaneus
+Spotted Owlet: Strigiformes Strigidae Athene brama
+Sooty Shearwater: Procellariiformes Procellariidae Ardenna grisea
+Pied Bushchat: Passeriformes Muscicapidae Saxicola caprata
+Peaceful Dove: Columbiformes Columbidae Geopelia placida
+Andean Condor: Cathartiformes Cathartidae Vultur gryphus
+Willow Flycatcher: Passeriformes Tyrannidae Empidonax traillii
+White-rumped Munia: Passeriformes Estrildidae Lonchura striata
+Spectacled Tyrant: Passeriformes Tyrannidae Hymenops perspicillatus
+Common Iora: Passeriformes Aegithinidae Aegithina tiphia
+Southern Red Bishop: Passeriformes Ploceidae Euplectes orix
+Little Raven: Passeriformes Corvidae Corvus mellori
+Spanish Sparrow: Passeriformes Passeridae Passer hispaniolensis
+Little Penguin: Sphenisciformes Spheniscidae Eudyptula minor
+Ashy Drongo: Passeriformes Dicruridae Dicrurus leucophaeus
+Paddyfield Pipit: Passeriformes Motacillidae Anthus rufulus
+Brown Falcon: Falconiformes Falconidae Falco berigora
+Great Gray Owl: Strigiformes Strigidae Strix nebulosa
+Yellow-faced Grassquit: Passeriformes Thraupidae Tiaris olivaceus
+Mangrove Yellow Warbler: Passeriformes Parulidae Setophaga petechia
+Greater Antillean Grackle: Passeriformes Icteridae Quiscalus niger
+Brown-hooded Kingfisher: Coraciiformes Alcedinidae Halcyon albiventris
+Rose-throated Becard: Passeriformes Tityridae Pachyramphus aglaiae
+Tawny Eagle: Accipitriformes Accipitridae Aquila rapax
+Rock Pipit: Passeriformes Motacillidae Anthus petrosus
+Cape Turtle Dove: Columbiformes Columbidae Streptopelia capicola
+Long-tailed Meadowlark: Passeriformes Icteridae Leistes loyca
+California Condor: Cathartiformes Cathartidae Gymnogyps californianus
+Orange-chinned Parakeet: Psittaciformes Psittacidae Brotogeris jugularis
+Spangled Drongo: Passeriformes Dicruridae Dicrurus bracteatus
+Plumbeous Water Redstart: Passeriformes Muscicapidae Phoenicurus fuliginosus
+Egyptian Vulture: Accipitriformes Accipitridae Neophron percnopterus
+Rufous-tailed Jacamar: Piciformes Galbulidae Galbula ruficauda
+Southern Double-collared Sunbird: Passeriformes Nectariniidae Cinnyris chalybeus
+African Darter: Suliformes Anhingidae Anhinga rufa
+Wilson's Plover: Charadriiformes Charadriidae Anarhynchus wilsonia
+Parasitic Jaeger: Charadriiformes Stercorariidae Stercorarius parasiticus
+Swamp Harrier: Accipitriformes Accipitridae Circus approximans
+Taiwan Barbet: Piciformes Megalaimidae Psilopogon nuchalis
+Laughing Falcon: Falconiformes Falconidae Herpetotheres cachinnans
+Jungle Babbler: Passeriformes Leiothrichidae Argya striata
+Gray-hooded Gull: Charadriiformes Laridae Chroicocephalus cirrocephalus
+Booted Warbler: Passeriformes Acrocephalidae Iduna caligata
+Yellow-rumped Thornbill: Passeriformes Acanthizidae Acanthiza chrysorrhoa
+Sooty Oystercatcher: Charadriiformes Haematopodidae Haematopus fuliginosus
+Amur Stonechat: Passeriformes Muscicapidae Saxicola stejnegeri
+Yellow-billed Duck: Anseriformes Anatidae Anas undulata
+Whistling Heron: Pelecaniformes Ardeidae Syrigma sibilatrix
+Northern Saw-whet Owl: Strigiformes Strigidae Aegolius acadicus
+Austral Thrush: Passeriformes Turdidae Turdus falcklandii
+Tropical Parula: Passeriformes Parulidae Setophaga pitiayumi

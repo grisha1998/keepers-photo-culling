@@ -1,0 +1,16 @@
+name: A wrong choice
+description: It kept the wrong photo, or rejected a good one
+labels: [choice]
+body:
+  - type: markdown
+    attributes: {value: "Please do not attach photos of people who did not agree to it."}
+  - type: textarea
+    id: what
+    attributes: {label: What was chosen, and what would you choose, description: "A picture of the Review page with the details panel open helps a lot."}
+    validations: {required: true}
+  - type: dropdown
+    id: kind
+    attributes: {label: Kind of photo, options: [Person, Place, Bird, Flock or crowd of birds, "Part of an HDR set, a panorama or a focus stack"]}
+  - type: input
+    id: reason
+    attributes: {label: The reason that the program gave, placeholder: "Near-duplicate"}
