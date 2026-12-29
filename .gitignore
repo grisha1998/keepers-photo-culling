@@ -27,6 +27,7 @@
 !/models/clip/
 /models/clip/*
 !/models/clip/kinds.npz
+!/models/clip/nature.npz
 !/models/bioclip2/
 /models/bioclip2/*
 !/models/bioclip2/birds.npz

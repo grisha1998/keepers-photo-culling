@@ -2,6 +2,7 @@
 import pathlib
 import re
 import unittest
+from unittest import mock
 
 import cv2
 import numpy as np
@@ -27,7 +28,7 @@ def photo(name, t, sig, pose=0, **extra):
     th = rng.normal(size=(43, 64)).astype(np.float32)
     v = np.ones(8, np.float32) / np.sqrt(8)
     return dict(name=name, t=t, w=6000, h=4000, subjects=[bird], birds=[bird["box"]], faces=[], luma=120, grid=[1.2] * 20, clip_hi=0, clip_lo=0,
-                kinds=dict(chaos=0, flock=0, bird=1), af=[(2300, 1700, 200, 200)], cr3=True, vec=v, seen=v, taste=0.0, liked=0.0, thumb=(th - th.mean()) / th.std(),
+                kinds=dict(chaos=0, flock=0, bird=1), af=[(2300, 1700, 200, 200)], cr3=True, vec=v, seen=v, shows=v, nature=False, taste=0.0, liked=0.0, thumb=(th - th.mean()) / th.std(),
                 meta=dict(shutter=0.001), blink=0) | extra
 
 
@@ -84,6 +85,77 @@ class Decisions(unittest.TestCase):
         self.assertNotEqual(decided(laid(view("a", 0, 35), view("b", 1, 50), zoom=1.4))["b"][0], "reject")
         self.assertNotEqual(decided([view("a", 0, 35), view("b", 1, 35)])["b"][0], "reject")     # never laid over each other: not sure
 
+    def test_what_cannot_be_repaired_weighs_more(self):
+        a, b = (photo(n, 0, 1.0, subjects=[], birds=[]) for n in "ab")
+        def better(a=a, b=b, **k):
+            value, why = decide.versus(*laid(a, b, **k)[:2])
+            self.assertAlmostEqual(value, -decide.versus(b, a)[0])           # the same from both sides
+            return ("a" if value > 0 else "b") if abs(value) > 0.05 else "", why
+        self.assertEqual(better(ev=0.2, focus=-0.1, sharp=-0.1), ("a", "better exposed"))         # clearly brighter and hardly softer
+        self.assertEqual(better(ev=0.2, focus=-0.25, sharp=-0.2), ("b", "sharper in focus"))      # a little brighter, and softer
+        self.assertEqual(better(ev=1.0, focus=-0.6, sharp=-0.5), ("b", "sharper in focus"))       # out of focus: no light makes up for it
+        self.assertEqual(better(ev=0.1, turn=0.0), ("a", "a little brighter"))
+        self.assertEqual(better(a | dict(turn=(4.0, 0.5)), b | dict(turn=(0.0, 0.5))), ("b", "straighter"))
+        self.assertEqual(better(a | dict(turn=(4.0, 0.5)), b | dict(turn=(0.0, 0.5)), focus=0.3), ("a", "sharper in focus"))      # straightened in a second
+        self.assertEqual(better(a | dict(turn=(4.0, 6.0)), b | dict(turn=(0.0, 6.0)))[0], "")     # not sure which one is level
+        self.assertEqual(better(a | dict(turn=(24.0, 0.5)), b | dict(turn=(0.0, 0.5)))[0], "")    # turned on purpose
+
+    def test_more_light_is_not_always_better(self):
+        a, b = (photo(n, 0, 1.0, subjects=[], birds=[]) for n in "ab")
+        value = lambda a=a, b=b, **k: decide.versus(*laid(a, b, **k)[:2])[0]
+        self.assertGreater(value(ev=0.3), 0.25)
+        self.assertLess(value(a | dict(luma=230), b | dict(luma=195), ev=0.3), 0)                 # too bright already
+        self.assertLess(value(a | dict(clip_hi=0.08), ev=0.3), 0)                                 # the sky is burnt
+        self.assertGreater(value(a | dict(clip_hi=0.08, lost=0.0), b | dict(lost=0.0), ev=0.3), 0.25)      # only in the JPG: the raw file still has it
+        self.assertGreater(value(a | dict(clip_hi=0.02), ev=1.5), 0)                              # a few lights are burnt, but the other one is black
+        self.assertLess(value(ev=0.2, veil=0.15), 0.05)                                           # not light but haze
+
+    def test_a_burnt_sky_is_a_flaw_and_a_darker_photo_beside_it_is_not(self):
+        a, b = laid(photo("a", 0, 1.0, subjects=[], birds=[], type="view", main=None, clip_hi=0.1), photo("b", 0, 1.0, subjects=[], birds=[], type="view", main=None), ev=0.5)
+        self.assertEqual((decide.worse(a, b)[1], decide.worse(b, a)), ("burnt", None))
+        a, b = laid(photo("a", 0, 1.0, subjects=[], birds=[], type="view", main=None), photo("b", 0, 1.0, subjects=[], birds=[], type="view", main=None), ev=0.5)
+        self.assertEqual((decide.worse(a, b), decide.worse(b, a)[1]), (None, "dark"))
+
+    def test_the_flaw_that_is_easiest_to_repair_stays(self):
+        flaws = dict(a=["soft"], b=["dark"], c=["eyes"], d=["cut", "soft"])
+        self.assertEqual(sorted(flaws, key=lambda n: sum(decide.PRICE[w] for w in flaws[n])), ["b", "a", "d", "c"])
+
+    def test_landscapes_of_one_place_are_one_scene(self):
+        e = np.eye(8, dtype=np.float32)
+        def groups(*photos):
+            return ["".join(p["name"] for p in g) for g in decide.places([[dict(name=n, t=t, vec=v, nature=k)] for n, t, v, k in photos])]
+        near = (0.9 * e[0] + 0.436 * e[1]).astype(np.float32)
+        self.assertEqual(groups(("a", 0, e[0], True), ("b", 240, near, True), ("c", 600, e[0], True)), ["abc"])       # minutes apart, one place
+        self.assertEqual(groups(("a", 0, e[0], True), ("b", 240, e[2], True)), ["a", "b"])                             # another place
+        self.assertEqual(groups(("a", 0, e[0], True), ("b", 4000, e[0], True)), ["a", "b"])                            # came back later
+        self.assertEqual(groups(("a", 0, e[0], False), ("b", 240, e[0], False)), ["a", "b"])                           # a street: as before
+
+    def test_only_a_few_different_photos_of_a_landscape_stay(self):
+        rng = np.random.default_rng(5)
+        def scene(n, spread, nature=True):
+            look = np.ones(64) / 8 + spread * rng.normal(size=(n, 64)) / 8
+            look = (look / np.linalg.norm(look, axis=1, keepdims=True)).astype(np.float32)
+            return [photo(f"p{i}", 60 * i, 1.0, subjects=[], birds=[], shows=look[i], nature=nature, liked=float(rng.normal() / 2), pairs={}) for i in range(n)]
+        def kept(group, said=None):
+            f, _ = decide.choose(group, d := decided(group), {}, (), said)
+            return [n for n, v in f.items() if v[0]], f
+        one = scene(16, 0.5)
+        k, f = kept(one)
+        self.assertEqual((len(k), {v[1] for n, v in f.items() if n not in k}), (5, {"place"}))
+        self.assertTrue(all(f[n][2] in k for n in f if n not in k))                   # each one names the kept photo that is most like it
+        self.assertEqual(len(kept(scene(16, 0.1))[0]), 1)                             # all the same: one is enough
+        self.assertEqual(len(kept(scene(6, 9.0))[0]), 6)                              # all different: none is thrown
+        self.assertEqual(len(kept(scene(16, 0.5, nature=False))[0]), 16)              # not a landscape
+        k, f = kept(one, {k[0]: False, "p3": True})
+        self.assertTrue("p3" in k and f["p3"][1] == "user" and len(k) == 5)           # what the user said stands, and counts
+
+    def test_the_tilt_is_told_by_all_photos_of_the_view(self):
+        a, b = laid(photo("a", 0, 1.0, turn=(5.0, 3.0)), photo("b", 0, 1.0, turn=(0.2, 0.5)), turn=4.0)
+        decide.levels([a, b])
+        self.assertAlmostEqual(a["turn"][0], 4.2, delta=0.2)                             # b knows better, and how far they are apart is known exactly
+        self.assertAlmostEqual(b["turn"][0], 0.2, delta=0.2)
+        self.assertGreater(decide.straighter(b, a), 3.5)
+
     def out(self, **compared):
         """The photos that are thrown when a and b are two views of one place, compared in favour of a."""
         view = lambda n, **k: photo(n, 0, 1.0, subjects=[], birds=[], meta=dict(shutter=0.001, focal=35), **k)
@@ -96,11 +168,12 @@ class Decisions(unittest.TestCase):
         self.assertEqual(self.out(ev=0.2), "b")
         self.assertEqual(self.out(ev=-0.2), "a")
         self.assertEqual(self.out(ev=0.2, burnt=0.05), "a")          # brighter, but burnt
+        self.assertEqual(self.out(ev=0.2, sharp=-0.4, p10=-0.6), "a")        # a little brighter, but softer
+        self.assertEqual(self.out(ev=0.5, sharp=-0.1, p10=-0.2), "b")        # much brighter, and hardly softer
         self.assertEqual(len(self.out()), 1)                         # no difference: only one is needed
 
     def test_a_photo_with_something_of_its_own_is_never_thrown(self):
         self.assertEqual(self.out(sharp=0.0, p10=-0.5, p90=0.5), "")         # each is sharp in another place
-        self.assertEqual(self.out(ev=0.2, sharp=-0.4, p10=-0.6), "")         # brighter but softer
         self.assertEqual(self.out(shift=[0.03, 0.0]), "")                    # another crop
         self.assertEqual(self.out(zoom=1.05), "")
         self.assertEqual(self.out(blob=0.004), "")                           # something came in or went out
@@ -207,7 +280,7 @@ class Decisions(unittest.TestCase):
         self.assertEqual({v[0] for v in final(laid(view("a", 0), view("b", 9), shift=[0.3, 0])).values()}, {True})          # two views
         self.assertEqual(final(laid(view("a", 0), view("b", 9), blob=0.05), dict(a=True)), dict(a=(True, "user", None), b=(False, "view", "a")))
         self.assertEqual(final([view("a", 0)]), dict(a=(True, "only", None)))
-        self.assertEqual({v for v in final(laid(view("a", 0), view("b", 9), blob=0.05), hdr=("a", "b")).values()}, {(True, "set", None)})
+        self.assertEqual({v for v in final(laid(view("a", 0), view("b", 9), blob=0.05), hdr=dict(a="b", b="b")).values()}, {(True, "set", None)})
 
     def test_what_people_prefer_decides_between_equal_views(self):
         view = lambda n, liked: photo(n, 0, 1.0, birds=[], subjects=[], liked=liked, meta=dict(shutter=0.001, focal=35))
@@ -339,6 +412,43 @@ class Alignment(unittest.TestCase):
         c = self.compare(self.im, cv2.warpAffine(self.im, np.float32([[1.1, 0, -150], [0, 1.1, 0]]), (3000, 2000)))
         self.assertAlmostEqual(c["zoom"], 1.1, delta=0.005)
         self.assertAlmostEqual(c["shift"][1], 0.05, delta=0.005)
+
+    def test_haze_is_not_light_and_noise_is_not_sharpness(self):
+        im = self.im.astype(np.float32)
+        im[:600] = 170                                                        # a sky
+        haze = 255 * ((im / 255) ** 2.2 * 0.8 + 0.2) ** (1 / 2.2)
+        c = self.compare(haze, im)
+        self.assertGreater(c["veil"], 0.1)
+        self.assertAlmostEqual(self.compare(im * 1.2, im)["veil"], 0, delta=0.02)        # light
+        noisy = im + np.random.default_rng(1).normal(0, 6, im.shape)
+        c = self.compare(noisy, im)
+        self.assertGreater(c["grain"], 1)
+        with mock.patch.object(align, "clean", lambda x, y, smooth: (x, y, 0.0)):
+            fooled = self.compare(noisy, im)["sharp"]
+        self.assertLess(c["sharp"], 0.8 * fooled)                             # a part of what noise adds to weak detail is taken off again
+        self.assertAlmostEqual(self.compare(im, noisy)["grain"], -c["grain"], delta=0.05)
+        soft = cv2.GaussianBlur(im, (0, 0), 1.5)
+        c = self.compare(im, soft)
+        with mock.patch.object(align, "clean", lambda x, y, smooth: (x, y, 0.0)):
+            self.assertAlmostEqual(c["sharp"], self.compare(im, soft)["sharp"], delta=0.02)        # real blur is not taken for noise
+        self.assertGreater(c["sharp"], 0.3)
+        self.assertLess(abs(c["grain"]), 0.3)
+
+    def test_how_far_one_photo_leans_against_the_other(self):
+        lean = cv2.warpAffine(self.im, cv2.getRotationMatrix2D((1500, 1000), 4, 1), (3000, 2000), borderMode=cv2.BORDER_REFLECT)
+        self.assertAlmostEqual(self.compare(lean, self.im)["turn"], 4, delta=0.2)        # the picture turned left: the camera leaned right
+
+    def test_a_large_landscape_is_not_compared_pair_by_pair(self):
+        rng = np.random.default_rng(2)
+        def group(n, nature):
+            v = rng.normal(size=(n, 32)).astype(np.float32)
+            return [photo(f"p{i:03}", i, 1.0, subjects=[], birds=[], type="view", main=None, nature=nature, vec=x / np.linalg.norm(x)) for i, x in enumerate(v)]
+        self.assertEqual(len(align.wanted(group(10, True))), 45)
+        self.assertEqual(len(align.wanted(group(40, False))), 780)
+        big = align.wanted(group(100, True))
+        self.assertLess(len(big), 100 * align.KIN + 100)
+        self.assertTrue({(f"p{i:03}", f"p{i + 1:03}") for i in range(99)} <= set(big))   # neighbours always are
+        self.assertTrue(all(a < b for a, b in big))
 
     def test_sharpness_is_measured_where_the_camera_focused(self):
         soft = self.im.astype(np.float32).copy()

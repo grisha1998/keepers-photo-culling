@@ -17,6 +17,7 @@ These files are not in this repository and not in the installers. The first time
 | [FGAesQ](https://huggingface.co/yzc002/FGAesQ) | Fine differences between similar photos | Its authors | **No license is stated** |
 | [CLIP ViT-L/14 (LAION-2B)](https://huggingface.co/laion/CLIP-ViT-L-14-laion2B-s32B-b82K) | The kind of photo | LAION | MIT |
 | [SigLIP 2 so400m](https://huggingface.co/google/siglip2-so400m-patch16-512) | Mood, similarity, and search by words | Google | Apache-2.0 |
+| [GeoCalib](https://github.com/cvg/GeoCalib) (pinhole) | How far a photo is from level | Computer Vision and Geometry Group, ETH Zurich | Code Apache-2.0, weights [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf) | What stands in front of the subject | Its authors | Apache-2.0 |
 | [BioCLIP 2](https://huggingface.co/imageomics/bioclip-2) | Bird species | Imageomics Institute | MIT |
 
@@ -28,9 +29,10 @@ These files are not in this repository and not in the installers. The first time
 | `models/faceid/face_blendshapes_v2.onnx` | MediaPipe Face Blendshapes V2 by Google, converted to ONNX by [Pelli Instant](https://github.com/Synapsr/Pelli-Instant) | [Apache-2.0](licenses/Apache-2.0.txt) |
 | `models/bioclip2/birds.npz` | The names of 1,002 birds as read by BioCLIP 2 (MIT). The list of names, `scripts/birds.txt`, was put together with the help of [iNaturalist](https://www.inaturalist.org)'s public counts of observations | MIT |
 | `models/clip/kinds.npz` | Descriptions of kinds of photos as read by CLIP ViT-L/14 of LAION (MIT) | MIT |
+| `models/clip/nature.npz` | Trained for Keepers: what is a landscape, as seen by CLIP ViT-L/14 of LAION, and the average of all photos as seen by SigLIP 2. Learned from the photos of FGAesthetics. No photo is in it | See the note below |
 | `models/taste.npz`, `models/tree.pkl` | Trained for Keepers. What they learned are preferences in FGAesthetics, a public research dataset for which **no license is stated**. No photo of the dataset is in them | See the note below |
 
-**About `taste.npz` and `tree.pkl`.** They hold only numbers: the weights that came out of the training. As their dataset is published for research and without a license, treat these two files as being for non-commercial use as well.
+**About `taste.npz`, `tree.pkl` and `nature.npz`.** They hold only numbers: the weights that came out of the training. As their dataset is published for research and without a license, treat these files as being for non-commercial use as well.
 
 ## Code that Keepers follows
 
@@ -39,6 +41,7 @@ These files are not in this repository and not in the installers. The first time
 | `scripts/eyes.py` | The eye locator of [BirdCull](https://github.com/GabrielWon230446/BirdCull) | AGPL-3.0 |
 | `cull/people.py`, `cull/persons.py` | How [InsightFace](https://github.com/deepinsight/insightface) reads the answers of its face models | MIT |
 | `cull/blinks.py` | The order of points in [MediaPipe](https://github.com/google-ai-edge/mediapipe)'s face blendshapes | Apache-2.0 |
+| `cull/horizon.py` | Written anew after the published structure of [GeoCalib](https://github.com/cvg/GeoCalib) (Veicht, Sarlin, Lindenberger and Pollefeys, ECCV 2024), so that its weights can be loaded | Apache-2.0 |
 | `cull/finegrain.py` | Written anew after the published structure of [FGAesQ](https://huggingface.co/yzc002/FGAesQ), so that its weights can be loaded | – |
 
 ## Programs inside the installers

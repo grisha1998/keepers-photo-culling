@@ -14,7 +14,7 @@ How Keepers is built, how to run it from the source, and how to test and package
 photos (only read)
   │
   ▼
-the scan, 21 steps         writes collections/NAME/*.jsonl and *.npz
+the scan, 22 steps         writes collections/NAME/*.jsonl and *.npz
   │
   ▼
 decide.py, describe.py     write decisions.json and catalog.json
@@ -29,7 +29,7 @@ finish.py                  the only code that moves or deletes photos
 | Folder | What is in it |
 |---|---|
 | `cull/` | The steps of the scan, the decision, the training of the two preference models, and the tests |
-| `cull/app/` | The server, the first opening (`first.py`), the scan's manager, Finish, and their tests |
+| `cull/app/` | The server, the first opening (`first.py`), updates (`update.py`), the scan's manager, Finish, and their tests |
 | `cull/app/static/` | The pages |
 | `cull/app/needs.json` | Every file that the first opening downloads, with address, size and fingerprint |
 | `models/` | The small models that belong to the program. The large ones are downloaded |
@@ -86,7 +86,7 @@ The tests make their own photos and folders, and touch no others. Those that nee
 cd cull
 python -X utf8 -m unittest test_cull test_measures test_tool test_sets test_finding
 cd app
-python -X utf8 -m unittest test_app test_first
+python -X utf8 -m unittest test_app test_first test_update
 ```
 
 | File | What is tested |
@@ -98,6 +98,7 @@ python -X utf8 -m unittest test_app test_first
 | `test_tool.py` | Reading a folder, and running, stopping and continuing the steps |
 | `app/test_app.py` | Decisions, the library, the server, and every way to finish, on made-up files |
 | `app/test_first.py` | The first opening, and that nothing of the developer gets into the package |
+| `app/test_update.py` | Updates: finding, checking and opening a newer version, and going back when it does not open |
 
 ## The steps of the scan
 
@@ -111,19 +112,20 @@ python -X utf8 -m unittest test_app test_first
 | 6 | | `persons.py` | Which faces are the same person | InsightFace |
 | 7 | | `depth.py` | Which blurred things really stand in front | Depth Anything V2 |
 | 8 | | `species.py` | Kinds of birds | BioCLIP 2 |
-| 9 | Comparing photos of the same scene | `align.py` | Lays every two photos over each other: shift, zoom, light, sharpness, and what moved | OpenCV |
+| 9 | Comparing photos of the same scene | `align.py` | Lays every two photos over each other: shift, zoom, turn, light, sharpness, haze, noise, and what moved. In a large landscape only the pairs that matter | OpenCV |
 | 10 | | `things.py` | People, vehicles and bags that the edge cuts | YOLO26 |
 | 11 | | `strangers.py` | Things at the edge that the other photos do not have | OpenCV |
-| 12 | Rating composition and mood | `embed.py` | The scene and the mood as numbers, also for the search | SigLIP 2 |
-| 13 | | `embed.py dino` | The structure of the picture as numbers | DINOv3 |
-| 14 | | `finegrain.py` | Fine differences between similar photos | FGAesQ |
-| 15 | | `taste.py` | What people would prefer | `models/taste.npz` |
-| 16 | | `signals.py` | The measures that the panel shows | |
-| 17 | | `tree.py` | Weighs the measures together, and explains what counted | `models/tree.pkl` |
-| 18 | Merging HDR sets, panoramas and focus stacks | `merge.py` | Finds panoramas and focus stacks | OpenCV |
-| 19 | | `fuse.py` | Merges the sets. Uses the tools of [Hugin](https://hugin.sourceforge.io) if they are in `tools/hugin`, and OpenCV otherwise | LibRaw, OpenCV |
-| 20 | Choosing the keepers | `again.py` | Finds views that were photographed again in another scene | SigLIP 2, OpenCV |
-| 21 | | `describe.py` | Decides, and writes everything that the screen shows | |
+| 12 | Rating composition and mood | `horizon.py` | How far the photo is from level, and how sure that is | GeoCalib |
+| 13 | | `embed.py` | The scene and the mood as numbers, also for the search | SigLIP 2 |
+| 14 | | `embed.py dino` | The structure of the picture as numbers | DINOv3 |
+| 15 | | `finegrain.py` | Fine differences between similar photos | FGAesQ |
+| 16 | | `taste.py` | What people would prefer | `models/taste.npz` |
+| 17 | | `signals.py` | The measures that the panel shows | |
+| 18 | | `tree.py` | Weighs the measures together, and explains what counted | `models/tree.pkl` |
+| 19 | Merging HDR sets, panoramas and focus stacks | `merge.py` | Finds panoramas and focus stacks | OpenCV |
+| 20 | | `fuse.py` | Merges the sets. Uses the tools of [Hugin](https://hugin.sourceforge.io) if they are in `tools/hugin`, and OpenCV otherwise | LibRaw, OpenCV |
+| 21 | Choosing the keepers | `again.py` | Finds views that were photographed again in another scene | SigLIP 2, OpenCV |
+| 22 | | `describe.py` | Decides, and writes everything that the screen shows | |
 
 ## The limits of the decision
 
@@ -133,12 +135,21 @@ All of them are at the top of `cull/decide.py`, with a comment. The most importa
 |---|---|---|
 | `SHARP`, `SOFT` | 1.5, 2.1 | Width of an edge in pixels: sharp up to, soft from |
 | `FRAME`, `CONTENT` | 0.02, 0.0008 | A near-duplicate: how far the frame may have moved, and the largest spot that may have changed |
-| `STOPS` | 0.125 | From this difference in light the brighter near-duplicate stays |
+| `EDGE`, `KNEE`, `LOST` | 1.3, 0.2, 4.0 | Sharpness: twice as sharp is worth this much light. From `KNEE` on, where it is seen at once, the rest counts `LOST` more |
+| `TOP`, `OVER` | 145, 0.7 | Mean brightness (0 to 255) up to which more light is better, and what each step beyond it costs |
+| `SPILT` | 0.3, 3.0 | Burnt-out light that the raw file does not hold either: a price for having it, and for each share of the photo |
+| `MIST`, `GRAIN`, `LEAN` | 1.0, 0.3, 0.02 | Haze, noise and a degree of tilt, next to a photo of the same frame |
 | `VIEW` | 0.06, 0.12 | The same framing: shift and zoom |
 | `CUT` | 0.002, 0.015 | Something cut by the edge, as a share of the photo: usually, and when somebody poses |
 | `PEEK` | 0.002 | A stranger's face at the edge |
 | `SHUT`, `MORE` | 0.27, 0.11 | Closed eyes: how far down, and how much more than in the other photo |
-| `FAULT`, `BETTER`, `LIKED` | 1.5, 0.5, 1.0 | Weights of flaws, of light and focus, and of what people prefer |
+| `WHITE` | 0.02 | Burnt-out highlights are a flaw from this share of the photo |
+| `PRICE` | 3.0 to 0.3 | What each kind of flaw costs, the hardest to repair first |
+| `BETTER`, `MOSTLY`, `LIKED` | 1.0, 1.6, 1.0 | Weights of light and focus, with their limit, and of what people prefer |
+| `SKEWED` | 0.05 | What a degree of tilt costs in any photo |
+| `LINGER`, `PLACE` | 1200, 0.76 | Landscapes of one place are one scene: seconds from one photo to the next, and similarity |
+| `FEW`, `GROWS` | 0.9, 0.6 | How many photos of a landscape are kept: 0.9 · n^0.6 |
+| `CLOSE`, `OTHER` | 0.93, 0.60 | Landscapes: from `CLOSE` on one of two is enough; below `OTHER` it is a different picture and does not count against the number |
 | `MOMENT` | 0.97 | From this similarity on, two bird photos are the same moment |
 | `MANY`, `EACH` | 1.2, 0.85 | How many bird photos of a scene and of a burst are kept, times the square root of their number |
 | `UNSURE` | 0.5 | Close call |
@@ -172,7 +183,7 @@ python -X utf8 public.py check        # the whole process on scenes that nothing
 
 `bench.py` compares ways of choosing with the decisions of the person who used a collection.
 
-The files from which a few models were prepared: `scripts/get_people_models.py` (kinds of photos for CLIP), `scripts/get_text_tower.py` (the part of SigLIP 2 that reads words) and `scripts/get_bird_names.py` (the birds in `scripts/birds.txt`, one per line).
+The files from which a few models were prepared: `scripts/get_people_models.py` (kinds of photos for CLIP), `scripts/get_nature.py` (what is a landscape, and what all photos have in common), `scripts/get_text_tower.py` (the part of SigLIP 2 that reads words) and `scripts/get_bird_names.py` (the birds in `scripts/birds.txt`, one per line).
 
 ## Making the installers
 
@@ -182,7 +193,7 @@ The version is in `installer/version.txt`. After a change of a library or a mode
 
 ```powershell
 python installer\pack.py windows OUT DOWNLOADS
-ISCC.exe /DPack=OUT /DVersion=1.0.1 /OFOLDER installer\windows\keepers.iss
+ISCC.exe /DPack=OUT /DVersion=1.1.0 /OFOLDER installer\windows\keepers.iss
 ```
 
 **Mac**, on a Mac with Apple's command line tools:
@@ -191,6 +202,21 @@ ISCC.exe /DPack=OUT /DVersion=1.0.1 /OFOLDER installer\windows\keepers.iss
 bash installer/mac/build.sh OUT
 ```
 
-GitHub does the same for every tag that begins with `mac-` (`.github/workflows/mac.yml`), and tries the result: it installs the program, downloads the models, runs the tests, and scans a folder of free photos. The disk image is the artifact **Keepers** of that run.
+GitHub does the same for every tag that begins with `mac-` (`.github/workflows/mac.yml`), and tries the result: it installs the program, downloads the models, runs the tests, updates itself to a trial version, and scans a folder of free photos. The disk image is the artifact **Keepers** of that run.
 
 Neither installer is signed with a paid certificate.
+
+## Updates and releases
+
+An installed Keepers updates itself (`cull/app/update.py`). An update is only the code and the small models, the same file for Windows and the Mac:
+
+```powershell
+python installer\pack.py update OUT
+```
+
+This makes `Keepers-update.zip` and `update.json`, with the version, the fingerprint of the file, what is new (from `CHANGELOG.md`), and what else has to be downloaded.
+
+- The program reads `update.json` from the latest release, and the file from the release `v` + version. So **every release needs all four files**: `Keepers-Setup.exe`, `Keepers.dmg`, `Keepers-update.zip` and `update.json`. Upload them to a draft, and publish it when they are all there.
+- The update is unpacked to `updates/VERSION` beside the scans. The installed program is not changed. Its `start.py` opens the newest version that works, and goes back when one fails: at once after an error, and after three silent ends.
+- `start.py`, Python, ExifTool and the Mac window belong to the installation, and an update cannot change them. When a version needs others, raise `BASE` in `installer/pack.py`. Older installations then offer the download page instead of the button **Update**.
+- `KEEPERS_UPDATES=http://127.0.0.1:9100` looks for updates in another place. To try one, make it with `pack.py update OUT 9.9.9`, and serve the folder with `python -m http.server 9100`.

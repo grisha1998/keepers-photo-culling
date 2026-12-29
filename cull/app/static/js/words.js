@@ -1,7 +1,7 @@
 // What the program says about a decision, a score and a measure. All the wording is here, so that one thing has one name everywhere.
 
 const SETS = {hdr: "an HDR set", pano: "a panorama", focus: "a focus stack"};
-const BETTER = {"better exposed": "better exposed", "sharper in focus": "sharper at the focus point", "just as good": "just as good", "sharper": "sharper", "a little brighter": "slightly brighter"};
+const BETTER = {"better exposed": "better exposed", "sharper in focus": "sharper at the focus point", "just as good": "just as good", "sharper": "sharper", "a little brighter": "slightly brighter", "clearer": "clearer, with less haze", "less noisy": "less noisy", "straighter": "more level"};
 
 /** The photo of the same scene to compare a photo with, so that one of the two is kept and the other is not. names: the photos of the scene. null: there is none.
  *  For a rejected photo: the one that beat it. If that one was rejected as well, often by the user: a kept one without the same flaw, then the one
@@ -40,9 +40,11 @@ function said(keep, why, p, o, other, gone, to) {
     cut: ["Something cut off at the edge", `The edge of the frame cuts a person or a vehicle. ${o} does not have this.`],
     person: ["Person is less sharp", `The person is sharper in ${o}.`],
     soft: ["Less sharp", `${o} is sharper where the camera focused.`],
+    burnt: ["Highlights burnt out", `${o} has the same framing, and its bright parts still hold detail.`],
     dark: ["Darker", `${o} has the same framing and is brighter.`],
     twin: ["Near-duplicate", other.chosen && other.keep ? `Almost the same picture as ${o}, which you kept.` : p.better ? `Almost the same picture as ${o}, which is ${BETTER[p.better] || p.better}.` : `Almost the same moment as ${o}, which ${set || (counted ? `has ${counted}` : other.keep ? "is kept" : "was preferred")}.`],
     view: other.chosen && other.keep ? ["You kept another photo of this framing", `You kept ${o}, which has the same framing.`] : ["A better photo has this framing", `${o} has the same framing and ${set || (counted ? counted : "was preferred")}.`],
+    place: other.chosen && other.keep ? ["You kept a similar photo of this place", `You kept ${o}, which is the most similar one.`] : ["Better photos of this place are kept", `The most similar one is ${o}, which ${set || (counted ? `has ${counted}` : "is kept")}. Folder options set how many landscape photos are kept.`],
     moment: [gone && !to ? "Another moment was preferred" : "Enough moments are kept", !gone ? `Other moments of this scene are already kept. The most similar one is ${o}.` : to ? `Other moments of this scene are kept, such as ${to}.` : "Other moments of this scene were preferred."],
     hidden: ["Head not visible", `The bird's head is hidden or turned away.${!gone ? ` The most similar kept photo is ${o}.` : to ? ` ${to} is kept.` : ""}`],
     blur: ["Out of focus", "The subject is not sharp."],
@@ -59,14 +61,15 @@ export function aside(p, photo) {
 
 export const PARTS = {
   liked: ["What people prefer", "Learned from 3,806 choices that people made between similar photos."],
-  faults: ["Flaws", "Clear flaws next to the other photos of the scene: closed eyes, a stranger's face, something cut off, less sharp, darker."],
+  faults: ["Flaws", "Clear flaws next to the other photos of the scene. The harder a flaw is to repair, the more it costs: closed eyes cost the most, less light the least."],
   later: ["Taken later", "You usually repeat a shot until it is right, so later photos get up to 10 points."],
-  beside: ["Light and focus", "Compared with the photos of the same framing."],
+  beside: ["Light and focus", "Compared with the photos of the same framing. Lost sharpness and burnt-out light cannot be repaired, so they count more than a dark or a tilted photo."],
+  level: ["Tilt", "A tilt is easy to straighten, so it only decides between photos that are about as good."],
   head: ["Sharpness of the head", "Compared with the other photos of the scene."],
   seen: ["Head visible", "How clearly the bird's head can be seen."],
   taste: ["What people prefer", "Learned from choices between similar photos. Empty space and a blurred bird in front lower it."],
 };
-const FLAWS = {eyes: "closed eyes", face: "a stranger's face at the edge", cut: "something cut off at the edge", person: "a less sharp person", soft: "less sharpness at the focus point", dark: "less light"};
+const FLAWS = {eyes: "closed eyes", face: "a stranger's face at the edge", cut: "something cut off at the edge", person: "a less sharp person", soft: "less sharpness at the focus point", burnt: "burnt-out highlights", dark: "less light"};
 export function flaws(d) {
   const say = (list, lead) => {
     const by = new Map();
@@ -112,7 +115,7 @@ export const MEASURES = {
     sides: ["Busy side edges", pct, "How much of the side edges something crosses."],
     part: ["Edges that cut the subject", v => v.toFixed(0), "Number of edges that cut the main subject."],
     tilt: ["Leaning lines", v => `${v.toFixed(1)}°`, "How far the upright lines in the photo lean."],
-    level: ["Camera tilt", v => `${v.toFixed(1)}°`, "How far the camera was from level, as the camera itself recorded it."],
+    level: ["Tilt", v => `${v.toFixed(1)}°`, "How far the photo is from level: recorded by the camera itself or, where it did not, read from the picture."],
   },
 };
 const OTHER = {scene: "AI model: scene and mood", fine: "AI model: fine differences", crop: "AI model: composition", dino: "AI model: structure of the picture", other: "All other measures"};

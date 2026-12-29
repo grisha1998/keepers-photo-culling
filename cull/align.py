@@ -17,6 +17,8 @@ OUT = decide.DATA / "pairs.jsonl"
 LONG = 1200                   # photos are matched at this size; sharpness is measured at full resolution
 STEP, PLACE = 40, 240         # a measured place is PLACE pixels wide, one every STEP pixels
 AIMED = 500                   # places up to this many pixels from a focus point tell how sharp the photo is where it was meant to be
+MANY, KIN, PART = 16, 8, 120  # in a landscape of more photos than MANY each one is compared with the KIN that are most like it; PART pairs at a time
+SMOOTH = 1.2                  # a place with less coarse detail than this, in both photos, is the sky or a wall
 GONE = 0.04                   # people and animals smaller than this share of the frame are not followed
 
 
@@ -88,9 +90,34 @@ def movers(here, there, changed):
     return out
 
 
+def veil(x, y):
+    """How much white lies over x and not over y, 0 to 1: haze, or the sun in the lens. More light makes every place brighter by the same factor, a veil adds the
+    same to all of them, so the dark places tell. x, y: the light of the same places in both, 0 to 255."""
+    ok = np.maximum(x, y) < 235                           # what is burnt out follows no rule
+    if ok.sum() < 40:
+        return 0.0
+    x, y = ((v[ok] / 255) ** 2.2 for v in (x, y))
+    order = np.argsort(x + y)
+    dark, bright = order[:len(order) // 5], order[len(order) // 2:-max(1, len(order) // 10)]
+    (x0, y0), (x1, y1) = ((np.median(x[i]), np.median(y[i])) for i in (dark, bright))
+    if min(x1 - x0, y1 - y0) < 0.02:                      # a wall, or the sky alone: everything is equally bright
+        return 0.0
+    return float(x0 - y0 * (x1 - x0) / (y1 - y0)) if x0 * (y1 - y0) > y0 * (x1 - x0) else -float(y0 - x0 * (y1 - y0) / (x1 - x0))
+
+
+def clean(x, y, smooth):
+    """The detail of the same places in two photos without the noise that one of them has more of, and how much more. smooth: the places where neither has
+    anything to be sharp, such as the sky: what is seen there is noise, and it lies over everything else as well."""
+    n = float(np.median(x[smooth] ** 2) - np.median(y[smooth] ** 2)) if smooth.sum() >= 20 else 0.0
+    n = np.sign(n) * max(0.0, abs(n) - 0.25)              # less than half a level is seen by nobody
+    less = lambda v, m: np.sqrt(np.maximum(v ** 2 - max(0.0, m), 0.04 * v ** 2))
+    return less(x, n), less(y, -n), float(np.sign(n) * np.sqrt(abs(n)))
+
+
 def compare(a, b, in_a=(), in_b=(), aim_a=(), aim_b=()):
     """Everything about the pair, in favour of a: sharp, p10, p90 (in powers of two, over the places), focus (the same around the
-    focus points of both photos) and ev (in stops)."""
+    focus points of both photos) and ev (in stops). And turn: how many degrees further to the right the camera leaned in a; veil and grain: how much
+    more haze and noise there is in a, see above."""
     A = lay(a, b)
     if A is None:
         return None
@@ -106,8 +133,10 @@ def compare(a, b, in_a=(), in_b=(), aim_a=(), aim_b=()):
     good = (qx >= 3) & (qx < W - 3) & (qy >= 3) & (qy < H - 3)
     p, q = (gy[good], gx[good]), (qy[good], qx[good])
     plain = np.minimum(a["coarse"][p], b["coarse"][q]) <= 2.2           # a wall or the sky has no sharpness
-    crisp = lambda i, at: np.log2((i["fine"][at] + .15) / (i["coarse"][at] + .3))
-    r = (crisp(a, p) - crisp(b, q))[~plain]
+    smooth = (np.maximum(a["coarse"][p], b["coarse"][q]) < SMOOTH) & (np.maximum(a["light"][p], b["light"][q]) < 235)
+    (fa, fb, grain), (ca, cb, _) = (clean(a[k][p], b[k][q], smooth) for k in ("fine", "coarse"))
+    crisp = lambda fine, coarse: np.log2((fine + .15) / (coarse + .3))
+    r = (crisp(fa, ca) - crisp(fb, cb))[~plain]
     aimed = np.zeros(int((~plain).sum()), bool)
     for at, points in ((p, aim_a), (q, aim_b)):
         for x, y in points:
@@ -117,7 +146,8 @@ def compare(a, b, in_a=(), in_b=(), aim_a=(), aim_b=()):
     light = np.log2((a["light"][p] + 3) / (b["light"][q] + 3)) if good.any() else np.zeros(1)
     back = cv2.invertAffineTransform(A)
     small = lambda subjects: [(c, [v * a["k"] for v in box]) for c, box in subjects]
-    return dict(zoom=round(float(np.hypot(A[0, 0], A[1, 0])), 4), shift=[round(float((c - m / 2) / m), 4) for c, m in zip(centre, (w, h))],
+    return dict(turn=round(float(np.degrees(np.arctan2(A[1, 0], A[0, 0]))), 2), grain=round(grain, 3), veil=round(veil(a["light"][p], b["light"][q]), 4) if good.any() else 0.0,
+                zoom=round(float(np.hypot(A[0, 0], A[1, 0])), 4), shift=[round(float((c - m / 2) / m), 4) for c, m in zip(centre, (w, h))],
                 cover=round(float(both.mean()), 3), blob=round(float(areas[1:, 4].max() / (h * w)) if n > 1 else 0., 5), places=int((~plain).sum()), focus=round(focus, 3),
                 **{k: round(float(v), 3) for k, v in zip(("sharp", "p10", "p90", "ev"), (np.median(r), np.percentile(r, 10), np.percentile(r, 90), np.median(light)))},
                 movers=movers(small(in_a), [(c, onto(back, box)) for c, box in small(in_b)], changed))
@@ -125,9 +155,30 @@ def compare(a, b, in_a=(), in_b=(), aim_a=(), aim_b=()):
 
 def scene(job):
     cv2.setNumThreads(1)
-    names, subjects, done, aims = job
-    seen = {n: look(cv2.imdecode(np.fromfile(place.jpg(n), np.uint8), cv2.IMREAD_GRAYSCALE)) for n in names}
-    return [dict(a=a, b=b, same=compare(seen[a], seen[b], subjects[a], subjects[b], aims[a], aims[b])) for a, b in itertools.combinations(names, 2) if (a, b) not in done]
+    pairs, subjects, aims = job
+    last = {n: i for i, pair in enumerate(pairs) for n in pair}
+    seen, out = {}, []
+    for i, (a, b) in enumerate(pairs):
+        for n in (a, b):
+            if n not in seen:
+                seen[n] = look(cv2.imdecode(np.fromfile(place.jpg(n), np.uint8), cv2.IMREAD_GRAYSCALE))
+        out.append(dict(a=a, b=b, same=compare(seen[a], seen[b], subjects[a], subjects[b], aims[a], aims[b])))
+        for n in (a, b):
+            if last[n] == i:                              # a landscape may have hundreds of photos: only those that are still needed stay in memory
+                del seen[n]
+    return out
+
+
+def wanted(group):
+    """The pairs of a scene that are compared: all of them, but in a large landscape only those that may show the same view. Everything else there is told apart by
+    what the photos show."""
+    if len(group) <= MANY or not decide.scenic(group):
+        return [(p["name"], q["name"]) for p, q in itertools.combinations(group, 2)]
+    v = np.stack([p["vec"] for p in group])
+    like = v @ v.T - 2 * np.eye(len(v))
+    near = np.argsort(-like, 1)[:, :KIN]
+    pairs = {(min(i, j), max(i, j)) for i, row in enumerate(near.tolist()) for j in row} | {(i, i + 1) for i in range(len(group) - 1)}
+    return [(group[i]["name"], group[j]["name"]) for i, j in sorted(pairs)]
 
 
 def burnt(name):
@@ -161,22 +212,26 @@ def lost(photos, groups):
 def main(workers):
     start = time.time()
     photos, groups, hdr = decide.prepared()
-    done = {(r["a"], r["b"]) for r in map(json.loads, open(OUT, encoding="utf-8"))} if OUT.exists() else set()
+    # a comparison from before haze and noise were measured is made again; the later row counts
+    done = {(r["a"], r["b"]) for r in map(json.loads, open(OUT, encoding="utf-8")) if not r["same"] or "ev" not in r["same"] or "grain" in r["same"]} if OUT.exists() else set()
     jobs = []
     for g in groups:
         g = [p for p in g if p["type"] in decide.CALM and p["name"] not in hdr]
-        names = [p["name"] for p in g]
-        if any(pair not in done for pair in itertools.combinations(names, 2)):
-            jobs.append((names, {p["name"]: [(s["cls"], s["box"]) for s in p["subjects"]] for p in g}, done & set(itertools.combinations(names, 2)),
-                         {p["name"]: [(x, y) for x, y, *_ in p["af"]] for p in g}))
+        pairs = [pair for pair in wanted(g) if pair not in done]
+        part = max(1, len(pairs)) if len(g) <= MANY else PART
+        for i in range(0, len(pairs), part):              # a very large scene is shared out
+            some = pairs[i:i + part]
+            names = {n for pair in some for n in pair}
+            jobs.append((some, {p["name"]: [(s["cls"], s["box"]) for s in p["subjects"]] for p in g if p["name"] in names},
+                         {p["name"]: [(x, y) for x, y, *_ in p["af"]] for p in g if p["name"] in names}))
     jobs.sort(key=lambda j: -len(j[0]))
-    print(len(jobs), "scenes", sum(len(j[0]) for j in jobs), "photos", flush=True)
+    print(len(jobs), "parts", sum(len(j[0]) for j in jobs), "pairs", flush=True)
     with cf.ProcessPoolExecutor(place.hands(workers)) as pool, open(OUT, "a", encoding="utf-8") as f:
         for i, job in enumerate(cf.as_completed([pool.submit(scene, j) for j in jobs]), 1):
             f.write("".join(json.dumps(r) + "\n" for r in job.result()))
             f.flush()
             if i % 50 == 0:
-                print(i, "scenes", round(time.time() - start), "s", flush=True)
+                print(i, "parts", round(time.time() - start), "s", flush=True)
     photos, groups, _ = decide.prepared()                 # now with the pairs
     print(lost(photos, groups), "raw files checked for burnt light")
     print("done", round(time.time() - start), "s")

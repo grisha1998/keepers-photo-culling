@@ -201,6 +201,13 @@ class Library(Folder):
         self.assertFalse(done(library.Project(self.data))[1])
         self.assertTrue(library.Project(self.data).load().choice("B")[0])
 
+    def test_a_scene_that_grew_is_looked_at_again(self):
+        self.p.decide(dict(id="decision-x3", kind="scene", number=1, done=True))
+        s = self.p.scenes[1]
+        self.assertTrue(self.p.done(s))
+        self.assertFalse(self.p.done(s | dict(photos=[*s["photos"], "C"])))        # after a new scan the scene beside it belongs to it
+        self.assertTrue(self.p.choice("A")[1])                                     # what was decided stands
+
     def test_half_a_decision_is_refused(self):
         good = dict(id="decision-y1", kind="photo", name="A", keep=False, stars=None)
         for change in (dict(id="x"), dict(kind="delete"), dict(name="Z"), dict(keep="no"), dict(stars=6), dict(stars=True), dict(kind="scene"), dict(kind="scene", number=9, done=True), dict(kind="scene", number=1, done="yes")):
@@ -571,6 +578,12 @@ class Web(Folder):
             start.assert_called_once()                                                                        # the choice is made again
             self.assertTrue(place.settings()["later"])
             self.assertEqual(self.ask("POST", f"/api/title/{self.id}", dict(later="yes"))[1], dict(saved=True))
+            many = lambda: next(p for p in self.ask("GET", "/api/home")[1]["projects"] if p["id"] == self.id)["landscapes"]
+            self.assertEqual(many(), "standard")
+            self.assertEqual(self.ask("POST", f"/api/title/{self.id}", dict(landscapes="fewer"))[1], dict(saved=True, again=True))
+            self.assertEqual((many(), place.many(place.settings())), ("fewer", "fewer"))
+            self.assertEqual(self.ask("POST", f"/api/title/{self.id}", dict(landscapes="none"))[1], dict(saved=True))
+            self.assertEqual(many(), "fewer")
         self.ask("POST", f"/api/title/{self.id}", dict(hidden=True))
         self.assertEqual([p["title"] for p in self.ask("GET", "/api/home")[1]["projects"]], ["more"])
         self.assertEqual(self.ask("POST", "/api/open", dict(path=str(self.src)))[1]["new"], 5)                # meta.jsonl is missing here
@@ -673,13 +686,21 @@ class Safety(unittest.TestCase):
 
     def test_only_the_last_page_can_move_or_delete(self):
         for f in HERE.glob("*.py"):
-            if f.name not in ("test_app.py", "finish.py", "bins.py", "first.py"):
+            if f.name not in ("test_app.py", "finish.py", "bins.py", "first.py", "update.py", "test_update.py"):
                 self.assertFalse(set(re.findall(self.RISKY, f.read_text("utf-8"))) - {"os.replace"}, f.name)      # os.replace: a file of the program itself
 
     def test_the_last_page_does_it_only_where_it_is_meant_to(self):
         text = (HERE / "finish.py").read_text("utf-8")
         got = [re.sub(r"\s+", " ", line.strip()) for line in text.splitlines() if re.search(r"\.unlink|\.rename\(|SHFileOperationW|os\.replace|\bswap\(|shutil\.(?!disk_usage)", line)]
         self.assertEqual(got, ["part.unlink()", "shutil.copystat(f, part)", "part.rename(to)", "f.rename(to)", "f.unlink()", "pathlib.Path(s[1]).unlink()", 'system.swap(part, data / "finished.json")'])
+
+    def test_an_update_removes_only_older_versions_of_the_program(self):
+        text = (HERE / "update.py").read_text("utf-8")
+        got = [line.strip() for line in text.splitlines() if re.search(self.RISKY, line)]
+        self.assertEqual(got, ["system.swap(new, NOTE)", "shutil.rmtree(d, ignore_errors=True)", "shutil.rmtree(d)", "system.swap(new, to)"])
+        for where in ('FOLDER = place.HOME / "updates"', "for d in FOLDER.iterdir():", 'new, to = FOLDER / "new", FOLDER / v', "for d in (new, to):"):
+            self.assertEqual(text.count(where), 1, where)
+        self.assertEqual(text.count("FOLDER ="), 1)
 
     def test_the_first_time_removes_only_what_it_downloaded(self):
         text = (HERE / "first.py").read_text("utf-8")

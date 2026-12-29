@@ -12,6 +12,7 @@ import align
 import bench
 import decide
 import fuse
+import horizon
 import merge
 import place
 import sharp
@@ -76,6 +77,28 @@ class Measures(unittest.TestCase):
         self.assertTrue(found)
         self.assertLess(found[0][1][2], 0.2)
         self.assertGreater(found[0][1][1], 0.5)
+
+    def test_a_large_scene_is_shared_out(self):
+        names = [f"p{i:02}" for i in range(12)]
+        looked = []
+        with mock.patch.object(strangers, "look", lambda n: looked.append(n) or dict(small=n)), mock.patch.object(strangers, "came_in", lambda a, others: ([], sorted(x["small"] for x, _ in others))), \
+                mock.patch.object(align, "lay", lambda a, b: None):
+            whole = {r["name"]: r["company"] for r in strangers.scene(names)}
+            looked.clear()
+            part = {r["name"]: r["company"] for r in strangers.scene(names, names[:3])}
+        self.assertEqual(part, {n: whole[n] for n in names[:3]})             # the same answer as with the whole scene at once
+        self.assertLess(len(looked), 12)
+        self.assertEqual(len(whole["p05"]), strangers.COMPANY)
+
+    def test_the_level_of_a_picture_is_found_again(self):
+        h, w = 160, 240
+        y, x = np.mgrid[0:h, 0:w]
+        for turn in (0, 4, -9):
+            m = horizon.expected(np.radians(turn), 0.1, 200.0, x.ravel() + 0.5 - w / 2, y.ravel() + 0.5 - h / 2).reshape(3, h, w)
+            found, unsure = horizon.fit(m[:2], m[2], np.ones((h, w)), np.ones((h, w)))
+            self.assertAlmostEqual(found, turn, delta=0.1)
+            self.assertLess(unsure, 1)
+        self.assertEqual([horizon.level(dict(roll=r)) for r in (0, 2.5, -90, 87, None)], [0, 2.5, 0, -3, None])
 
     def test_small_photos_scale_the_distances(self):
         self.assertEqual(place.small((4000, 6000)), 1)

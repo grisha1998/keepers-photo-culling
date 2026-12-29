@@ -113,6 +113,7 @@ def models():
     text = "google/siglip2-so400m-patch16-512", "ceea1cba8130d8271436da4828633198c176a775"
     jobs = [
         lambda: whole("yolo26x-seg.pt", "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x-seg.pt"),
+        lambda: whole("geocalib/geocalib-pinhole.tar", "https://github.com/cvg/GeoCalib/releases/download/v1.0/geocalib-pinhole.tar"),
         lambda: whole("birdcull/eye_locator.pth", "https://raw.githubusercontent.com/GabrielWon230446/BirdCull/4a89c874242b7df35b0ffb8d8483f70ce6f0727f/models/eye_locator.pth"),
         lambda: whole("fgaesq/FGAesQ.pt", HF.format("yzc002/FGAesQ", "75df5481b05bf6d086df017aa2fb04be00aa39f9", "FGAesQ.pt")),
         lambda: whole("siglip/model.safetensors", HF.format("timm/vit_so400m_patch16_siglip_512.v2_webli", "273e5aa0ba7bd1d2e878f55688b1af8cdfbf8ee5", "model.safetensors"), sig),

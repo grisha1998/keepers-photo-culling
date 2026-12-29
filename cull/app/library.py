@@ -83,8 +83,9 @@ class Project:
         return len(s["photos"]) > 1 or self.rows[s["photos"][0]]["focus"][0] in LOOK
 
     def done(self, s):
-        """Whether the user went over this scene."""
-        return s["number"] in self.review.scenes or s["number"] not in self.review.open and all(self.rows[n]["said"] is not None for n in s["photos"])
+        """Whether the user went over this scene, with all the photos that are in it now: new photos, or a scene that was joined to it, open it again."""
+        seen = self.review.scenes.get(s["number"], {})
+        return s["number"] not in self.review.open and all(n in seen or self.rows[n]["said"] is not None for n in s["photos"])
 
     def kept(self):
         return [n for n in self.rows if self.choice(n)[0]]

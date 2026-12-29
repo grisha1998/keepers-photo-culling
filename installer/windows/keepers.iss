@@ -36,6 +36,7 @@ Name: desktop; Description: "Create a desktop shortcut"
 Type: filesandordirs; Name: "{app}\program"
 Type: filesandordirs; Name: "{app}\python"
 Type: filesandordirs; Name: "{app}\cache"
+Type: filesandordirs; Name: "{app}\updates"
 
 [Files]
 Source: "{#Pack}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -49,6 +50,7 @@ Name: "{autodesktop}\Keepers"; Filename: "{app}\python\pythonw.exe"; Parameters:
 Filename: "{app}\python\pythonw.exe"; Parameters: "-X utf8 ""{app}\program\cull\app\start.py"""; WorkingDir: "{app}"; Description: "Open Keepers and download its AI models"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
+Type: filesandordirs; Name: "{app}\updates"
 Type: filesandordirs; Name: "{app}\program"
 Type: filesandordirs; Name: "{app}\python"
 Type: filesandordirs; Name: "{app}\libraries"

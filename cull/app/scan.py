@@ -9,7 +9,7 @@ import place
 
 # seconds that each step takes: to start, and for every photo (RTX 3070, 24-megapixel photos). Only the proportions matter: the speed of this scan corrects them
 COST = {"meta.py": (1, .007), "previews.py": (2, .07), "measure.py": (8, .26), "people.py": (8, .08), "blinks.py": (2, .012), "persons.py": (8, .013), "depth.py": (8, .038), "species.py": (9, .021), "align.py": (6, .19), "things.py": (8, .068),
-        "strangers.py": (4, .095), "embed.py": (12, .043), "embed.py dino": (12, .046), "finegrain.py": (10, .01), "taste.py": (2, .001), "signals.py": (3, .014), "tree.py": (5, .002), "merge.py": (3, .014), "fuse.py": (4, .25), "again.py": (6, .009), "describe.py": (2, .002)}
+        "strangers.py": (4, .095), "horizon.py": (7, .045), "embed.py": (12, .043), "embed.py dino": (12, .046), "finegrain.py": (10, .01), "taste.py": (2, .001), "signals.py": (3, .014), "tree.py": (5, .002), "merge.py": (3, .014), "fuse.py": (4, .25), "again.py": (6, .009), "describe.py": (2, .002)}
 
 
 def cost(step, photos):

@@ -9,7 +9,8 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]         # the program
 HOME = pathlib.Path(os.environ.get("KEEPERS_HOME") or ROOT)  # what it keeps on this computer: models, tools and collections; an installed program has them beside it
-MODELS, TOOLS, COLLECTIONS = HOME / "models", ROOT / "tools", HOME / "collections"
+MODELS, COLLECTIONS = HOME / "models", HOME / "collections"
+TOOLS = pathlib.Path(os.environ.get("KEEPERS_BASE") or ROOT) / "tools"       # an update (cull/app/update.py) uses those of the program that was installed
 MAIN = HOME / "cull/data"                                 # the first collection, from before there were others
 DATA = pathlib.Path(os.environ.get("CULL_DATA") or MAIN)
 CACHE = HOME / "cull/cache" if DATA == MAIN else DATA / "cache"
@@ -26,10 +27,21 @@ def ours(file):
     return ROOT / "models" / file
 
 
+LANDSCAPES = dict(fewer=0.6, standard=1.0, more=1.7)      # how many photos of a landscape are kept, see decide.py; chosen for each folder
+
+
+def many(info):
+    """What was chosen for a folder: one of the words above."""
+    return info["landscapes"] if info.get("landscapes") in LANDSCAPES else "standard"
+
+
+FEW = LANDSCAPES[many(_project)]
+
+
 def settings():
-    """What the user chose for the whole program: {"later": whether new folders start with "Prefer later shots"}"""
+    """What the user chose for the whole program: {"updates": whether to look for new versions}, and with what new folders start: {"later": "Prefer later shots", "landscapes": how many to keep}"""
     f = HOME / "settings.json"
-    return dict(later=(MAIN / "project.json").exists()) | (json.loads(f.read_text("utf-8")) if f.exists() else {})
+    return dict(later=(MAIN / "project.json").exists(), updates=True) | (json.loads(f.read_text("utf-8")) if f.exists() else {})
 
 
 def choose(**more):

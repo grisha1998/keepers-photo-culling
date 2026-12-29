@@ -38,8 +38,17 @@ CONTENT = 0.0008              # the same content: no changed spot covers more th
 WORSE = 0.3                   # a photo that is this much sharper (in powers of two) in a tenth of the places is not simply worse
 FIGURE = 0.1                  # people and animals from this share of the frame are part of the moment; smaller ones are the crowd
 FLOCK = 4                     # with this many birds in the view, their wings are part of the moment
-STOPS = 0.125                 # a smaller difference in light counts less than sharpness (the user's rule)
+STOPS = 0.125                 # a smaller difference in light is hardly seen
 CRISP = 0.05                  # a smaller difference in sharpness where the camera focused is not seen
+# what is wrong with a photo is weighed by how hard it is to repair afterwards. Everything about two photos of one view is counted in the same coin, a difference
+# in light: that is what a raw file gives back most easily. (Measured on a JPG: 0.45 of it is about one stop of the camera.)
+EDGE, KNEE, LOST = 1.3, 0.2, 4.0      # twice as sharp; nothing brings sharpness back, so from KNEE on, where it is seen at once, the rest costs LOST more
+WHOLE = 0.5                   # sharpness of the whole frame, where the camera's focus point does not tell; beside a focus point that does, a third of it
+TOP, OVER = 145, 0.7          # mean brightness (0-255) up to which more light is better; beyond it, more light costs this much
+SPILT = (0.3, 3.0)            # light that is burnt out also in the raw file is gone for good: a price for having it, and for each share of the frame
+MIST = 1.0                    # white that lies over the picture, 0 to 1: haze or the sun in the lens. It is not light, and only partly removed
+GRAIN = 0.3                  # each level (of 256) of noise more: most of it can be removed
+LEAN = 0.02                   # each degree of tilt: straightened in a second, for a little of the frame's edge
 # suspects: probably thrown, but only the user decides. Two photos of about the same view
 VIEW = (0.06, 0.12)           # slid by up to this share of the frame, zoomed by up to this much (natural logarithm)
 CUT = (0.002, 0.015)          # the largest thing that the frame's edge cuts covers this much more of the frame; the second when somebody poses
@@ -48,17 +57,27 @@ PEEK = 0.002                  # a face at the frame's edge, at least this share 
 CROWD, AMONG = 12, 0.01       # with so many people cut in both photos they are the scene, and only something this much larger stands out
 TIMES = 1.3                   # and is this many times larger
 DULL, HAZY, DIM = 0.3, 0.6, 0.3   # softer where it was focused (powers of two); the person softer (pixels of edge width); darker (stops)
+WHITE = 0.02                  # this much more of the frame burnt out, also in the raw file, in the brighter of two photos: nothing brings that back
 SHUT, MORE = 0.27, 0.11       # lids this far down (blinks.py, 0 to 1), and this much further down than in the other photo of the person
 ASIDE = 25                    # degrees that a head is turned, from which only its near eye is looked at
 # choosing: every photo gets an answer. One is kept of each view, the later ones first: the user repeats a photo until it is right
-FAULT, LATER, BETTER, LIKED, LIMIT = 1.5, 1.0 * place.LATER, 0.5, 1.0, 2.0
+LATER, LIKED, LIMIT = 1.0 * place.LATER, 1.0, 2.0
+PRICE = dict(eyes=3.0, face=2.5, person=2.0, cut=1.5, soft=1.0, burnt=0.8, dark=0.3)       # points of the rank for each kind of flaw, the hardest to repair first
+BETTER, MOSTLY = 1.0, 1.6     # points for each unit of light, or what is worth as much, that a photo is better than the others of its view; up to MOSTLY units
+SKEWED = 0.05                 # points for each degree of tilt, in any photo: decides only between photos that are about as good
 # birds: hundreds of frames of one moment after another. The best of each moment is kept, and no more than MANY times the root of their number
 SPREAD = (0.49, 0.29, 0.36)   # how much photos of one scene differ in the sharpness of the head, in how well it is seen, and in taste
 RIM = (0.50, 0.75)            # the same for the sharpness of the very rim of the eye, and how much it counts beside those three
 MOMENT, FAR, MANY, EACH = 0.97, 4.0, 1.2, 0.85    # alike from this similarity on; a photo this much weaker than the best of the scene is not kept; and for each burst
 UNSURE = 0.5                  # a choice by a smaller margin than this may as well have gone the other way
+# landscapes: the photographer stays at a place for a long time and takes a photo now and then, each a little different. All of them are one scene, and of
+# each scene the best few that differ from each other are kept: of 4 photos 2, of 16 photos 5, of 100 photos 14 (FEW times their number to the power of GROWS)
+LINGER, PLACE = 1200, 0.76    # seconds from one photo of a place to the next, and how alike their fingerprints are (99.7% of the photos of other places: less)
+FEW, GROWS, CLOSE, OTHER = 0.9 * place.FEW, 0.6, 0.93, 0.60      # alike from CLOSE on: one of the two is enough. Below OTHER it is another picture, and does not count against the number
+PULL = 2.0                    # points of the rank that a photo loses for being just as alike as is allowed to one that is kept already
 BRACKET = (3, 0.02)           # photos of one exposure bracket: seconds from one to the next, and how far the camera may have moved, as a share of the frame
 SALVO = (0.2, 0.6)            # three photos taken by one press: seconds from one to the next, and stops between their exposures. A camera's HDR mode does this and leaves no mark
+SURELY, STEEP = 0.7, 15       # how many times larger than its possible mistake a difference in tilt must be; and degrees from which a tilt is meant
 BURNT = 0.01                  # the brighter photo does not win when it has this much more of the frame burnt out, also in the raw file
 
 
@@ -109,7 +128,9 @@ def load():
             f["shut"] = lids(b) if b and b["sure"] > 2 else None                 # the model must be sure that it sees a face
     z = np.load(DATA / "vectors.npz")
     vector = dict(zip(z["names"].tolist(), z["vectors"]))
-    taste, seen, liked = {}, {}, {}
+    with np.load(place.ours("clip/nature.npz")) as k:     # learned from public photos: is this a landscape, or nature without buildings
+        nature, usual = dict(zip(z["names"].tolist(), (z["vectors"] @ k["v"] + k["b"] > 0).tolist())), k["mean"]
+    taste, seen, liked, shows = {}, {}, {}, {}
     if (DATA / "taste.npz").exists():
         t = np.load(DATA / "taste.npz")
         taste = dict(zip(t["names"].tolist(), t["taste"].tolist()))
@@ -119,16 +140,21 @@ def load():
     if (DATA / "embed_siglip.npz").exists():              # what the photo shows, compared with the average photo of the collection
         e = np.load(DATA / "embed_siglip.npz")
         v = e["whole"][:, 1].astype(np.float32)
+        # the same beside the average of many public photos: in a folder that holds one place alone, its own average hides how alike the photos are
+        w = v / np.linalg.norm(v, axis=1, keepdims=True) - usual
+        shows = dict(zip(e["names"].tolist(), w / np.linalg.norm(w, axis=1, keepdims=True)))
         v -= v.mean(0)
         seen = dict(zip(e["names"].tolist(), v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-6)))
     lost = json.loads((DATA / "burnt.json").read_text("utf-8")) if (DATA / "burnt.json").exists() else {}
     front = {r["name"]: r["front"] for r in lines("depth.jsonl")} if (DATA / "depth.jsonl").exists() else {}
+    turn = {r["name"]: (r["turn"], max(r["unsure"], 0.3)) for r in lines("horizon.jsonl")} if (DATA / "horizon.jsonl").exists() else {}
     photos = []
     for m in lines("meta.jsonl"):
         n = m["name"]
         if n not in measured or n not in people:
             continue
-        p = measured[n] | people[n] | dict(t=seconds(m["time"]), cr3=m["cr3"], meta=m, vec=vector[n], taste=taste.get(n, 0.0), liked=liked.get(n, 0.0), seen=seen.get(n, vector[n]), front=front.get(n), lost=lost.get(n))
+        p = measured[n] | people[n] | dict(t=seconds(m["time"]), cr3=m["cr3"], meta=m, vec=vector[n], taste=taste.get(n, 0.0), liked=liked.get(n, 0.0), seen=seen.get(n, vector[n]), front=front.get(n), lost=lost.get(n), turn=turn.get(n), shows=shows.get(n, vector[n]))
+        p["nature"] = nature[n] and not any(s["conf"] >= 0.5 and centre(s)[1] >= 0.18 * max(p["w"], p["h"]) for s in p["subjects"])      # somebody walks in it: about them
         th = np.array(p.pop("thumb"), np.float32).reshape((43, 64) if p["w"] > p["h"] else (64, 43))
         p["thumb"] = (th - th.mean()) / (th.std() + 1e-6)
         p["af"] = af_boxes(m, p["w"], p["h"])
@@ -248,7 +274,17 @@ def scenes(photos, hdr):
         same = (hdr.get(a["name"]) is not None and hdr.get(a["name"]) == hdr.get(b["name"])) or gap <= 1 \
             or (gap <= 6 and (corr(a, b) >= 0.6 or sim >= 0.90)) or (gap <= 60 and sim >= 0.93)
         groups[-1].append(b) if same else groups.append([b])
-    return groups
+    return places(groups)
+
+
+def places(groups):
+    """Joins scenes of one landscape, one after the other, that are only minutes apart."""
+    out = [groups[0]]
+    for g in groups[1:]:
+        here, now = ([p["vec"] for p in x if p["nature"]] for x in (out[-1][-12:], g))
+        same = here and now and g[0]["t"] - out[-1][-1]["t"] <= LINGER and float(np.max(np.stack(here) @ np.stack(now).T)) >= PLACE
+        out[-1].extend(g) if same else out.append(g)
+    return out
 
 
 def centre(s):
@@ -464,7 +500,32 @@ def advantage(p, twin):
 
 def turned_round(c):
     """The same comparison, in favour of the other photo."""
-    return c and c | dict(zoom=1 / c["zoom"], shift=[-s / c["zoom"] for s in c["shift"]], sharp=-c["sharp"], p10=-c["p90"], p90=-c["p10"], ev=-c["ev"], focus=-c.get("focus", 0.0))
+    return c and c | dict(zoom=1 / c["zoom"], shift=[-s / c["zoom"] for s in c["shift"]], sharp=-c["sharp"], p10=-c["p90"], p90=-c["p10"], ev=-c["ev"], focus=-c.get("focus", 0.0),
+                    turn=-c.get("turn", 0.0), veil=-c.get("veil", 0.0), grain=-c.get("grain", 0.0))
+
+
+def levels(group):
+    """Sharpens p["turn"], (degrees from level, how unsure), with the other photos of the same view. How far two of them are turned against each other is known
+    exactly, so each one also tells about the rest; the mistakes of the model are alike in all, so many of them are not much surer than the best one."""
+    known = {p["name"]: p["turn"] for p in group if p.get("turn")}
+    for p in group:
+        said = [known[p["name"]]] if p["name"] in known else []
+        for n, c in p.get("pairs", {}).items():
+            if n in known and c is not None and "turn" in c and max(map(abs, c["shift"])) <= VIEW[0] and abs(np.log(c["zoom"])) <= VIEW[1]:
+                said.append((known[n][0] + c["turn"], known[n][1]))
+        if len(said) > 1:
+            t, u = np.array(said).T
+            p["turn"] = (float(np.average(t, weights=u ** -2)), float(u.min()))
+
+
+def straighter(p, q):
+    """How many degrees nearer to level p is than q, a photo of the same view; 0 when it is not sure which one is. A photo that is turned on purpose is turned
+    by more than STEEP."""
+    if not p.get("turn") or not q.get("turn"):
+        return 0.0
+    a, b, unsure = p["turn"][0], q["turn"][0], max(p["turn"][1], q["turn"][1])
+    # both off by the same mistake: the answer only changes when that is larger than the middle between the two
+    return float(abs(b) - abs(a)) if abs(a + b) / 2 > unsure * SURELY and max(abs(a), abs(b)) < STEEP else 0.0
 
 
 def same_frame(c):
@@ -480,30 +541,48 @@ def moved(m):
     return size >= FIGURE and (changed > 0.2 or same < 0.5 and changed > 0.04)
 
 
-def burns(light, dark):
-    """The brighter photo pays with light that is gone for good. The raw files know that; a JPG shows white also where the raw file still has a picture."""
-    a, b = light.get("lost"), dark.get("lost")
-    return (light["clip_hi"] - dark["clip_hi"] if a is None or b is None else a - b) > BURNT
+def lit(p, q, c):
+    """How much better the light of p is than that of q: more light, but not what a veil of haze adds, and not beyond TOP."""
+    white, over = c.get("veil", 0.0), p if c.get("veil", 0.0) > 0 else q
+    level = (over["luma"] / 255) ** 2.2
+    ev = c["ev"] - np.sign(white) * np.log2(level / max(level - abs(white), 0.2 * level)) / 2.2
+    middle, top = (np.log2(p["luma"] + 3) + np.log2(q["luma"] + 3)) / 2, np.log2(TOP + 3)
+    worth = lambda x: min(x, top) - OVER * max(0.0, x - top)
+    return float(worth(middle + ev / 2) - worth(middle - ev / 2))
+
+
+def burnt(p, q):
+    """How much more of the frame is burnt out in p than in q. The raw files know that; a JPG shows white also where the raw file still has a picture."""
+    a, b = p.get("lost"), q.get("lost")
+    return p["clip_hi"] - q["clip_hi"] if a is None or b is None else a - b
+
+
+def spilt(p, q):
+    """What the light costs that is gone for good in p and not in q."""
+    more = burnt(p, q)
+    return float(np.sign(more) * (SPILT[0] + SPILT[1] * min(0.3, abs(more)))) if abs(more) > BURNT else 0.0
+
+
+def dear(x):
+    """The price of a difference in sharpness."""
+    return float(EDGE * x + np.sign(x) * LOST * max(0.0, abs(x) - KNEE))
 
 
 def versus(p, q):
-    """(how much better p is than q in the same frame, in what). A clear difference in light first, unless it burns; then sharpness
-    where the camera focused; when neither can be seen, a little light and the sharpness of the whole frame are weighed together."""
+    """(how much better p is than q in the same frame, in what). Everything is weighed together, each thing by how hard it is to repair afterwards: a little
+    light is worth a little sharpness, but no light makes up for a photo that is out of focus."""
     c = p["pairs"][q["name"]]
-    if abs(c["ev"]) > STOPS:
-        light, dark = (p, q) if c["ev"] > 0 else (q, p)
-        sign = 1 if (light is p) != burns(light, dark) else -1
-        return sign * (1 + abs(c["ev"])), "better exposed"
-    if abs(c.get("focus", 0.0)) > CRISP:
-        return c["focus"] * 3, "sharper in focus"
-    d, light = c["sharp"] + c["p10"] + c["p90"], 2 * c["ev"]
-    return d + light, "just as good" if abs(d + light) <= 0.1 else "sharper" if abs(d) > abs(light) else "a little brighter"
+    known, whole = abs(c.get("focus", 0.0)) > CRISP, c["sharp"] + c["p10"] + c["p90"]
+    parts = {"sharper in focus": dear(c["focus"]) if known else 0.0, "sharper": WHOLE * whole / 3 if known else dear(whole / 3) * WHOLE * 3 / EDGE,
+             "better exposed" if abs(c["ev"]) > STOPS else "a little brighter": lit(p, q, c) - spilt(p, q), "clearer": -MIST * c.get("veil", 0.0), "less noisy": -GRAIN * c.get("grain", 0.0), "straighter": LEAN * straighter(p, q)}
+    total = sum(parts.values())
+    return total, "just as good" if abs(total) <= 0.05 else max(parts, key=lambda k: parts[k] * np.sign(total))
 
 
 def covers(q, p):
     """q can stand in for p: the same frame, and nothing in p is clearly better."""
     c = q.get("pairs", {}).get(p["name"])
-    return same_frame(c) and c["p10"] >= -WORSE and (versus(q, p)[0] > -0.1)
+    return same_frame(c) and c["p10"] >= -WORSE and (versus(q, p)[0] > -0.05)
 
 
 def decide_calm(group, hdr):
@@ -606,6 +685,7 @@ def prepared():
         p["own"] = p["name"] in better                    # the camera's own HDR picture, where fuse.py made one from the same three
     for group in groups:
         pick_subjects(group)
+        levels(group)
         for p in group:
             p["type"], p["blink"] = kind(p), blink
         for p in group:
@@ -708,7 +788,9 @@ def worse(p, q):
         return None
     if c.get("focus", 0.0) > DULL and c["p10"] > -0.1:    # softer in one place and sharper in another is focus on something else
         return 1 + c["focus"], "soft"
-    return (c["ev"], "dark") if c["ev"] > DIM and c.get("focus", 0.0) > -CRISP else None
+    if c["ev"] < -STOPS and burnt(p, q) > WHITE:          # q is darker and still has a picture there
+        return 1 + burnt(p, q), "burnt"
+    return (c["ev"], "dark") if c["ev"] > DIM and c.get("focus", 0.0) > -CRISP and lit(q, p, c) - spilt(q, p) > DIM else None        # more light that is of use
 
 
 def suspects(group, decisions, hdr=()):
@@ -814,16 +896,23 @@ def choose_birds(group, hdr, said, notes=None):
 
 
 def weigh(p, others, later):
-    """What the rank of a photo is made of: its faults against the other photos of the scene and theirs against it, how late it came (0 to 1),
-    light and sharpness beside the same view, and what people prefer."""
+    """What the rank of a photo is made of: its flaws against the other photos of the scene, the hardest to repair first; how late it came (0 to 1);
+    light and sharpness beside the same view; its tilt; and what people prefer."""
     against, ahead = ([(w[1], q["name"]) for q in others if (w := worse(*pair(q)))] for pair in (lambda q: (p, q), lambda q: (q, p)))
-    beside = [np.clip(versus(p, q)[0], -1, 1) for q in others if same_view(p, q)]
-    return dict(parts=dict(faults=float(-FAULT * np.sign(len(against) - len(ahead))), later=float(LATER * later), beside=float(BETTER * (np.mean(beside) if beside else 0.0)),
+    beside = [np.clip(versus(p, q)[0], -MOSTLY, MOSTLY) for q in others if same_view(p, q)]
+    lean = max(0.0, abs(p["turn"][0]) - p["turn"][1]) if p.get("turn") else 0.0                  # what is surely there
+    return dict(parts=dict(faults=float(-sum(PRICE[why] for why in {why for why, _ in against})), later=float(LATER * later), beside=float(BETTER * (np.mean(beside) if beside else 0.0)),
+                           level=float(-SKEWED * lean) if lean < STEEP else 0.0,
                            liked=float(LIKED * np.clip(p["liked"], -LIMIT, LIMIT))), against=against, ahead=ahead)
 
 
+def scenic(group):
+    """Whether these photos are a landscape: nature in most of them, and nobody who poses."""
+    return sum(p["nature"] and p["type"] == "view" and not posed(p) for p in group) > 0.6 * len(group)
+
+
 def choose_calm(group, decisions, doubt, hdr, said, notes=None):
-    """One photo of each view, the later ones first, unless something is wrong with it."""
+    """One photo of each view, the later ones first, unless something is wrong with it. Of a landscape, only the best few views."""
     group = sorted((p for p in group if p["type"] in CALM), key=lambda p: p["t"])
     out = {p["name"]: (said[p["name"]], "user", None) for p in group if p["name"] in said}
     for p in group:
@@ -840,13 +929,24 @@ def choose_calm(group, decisions, doubt, hdr, said, notes=None):
     if notes is not None:                                 # the photos that were settled before the ranking are weighed too, only to be shown
         notes |= made | {p["name"]: weigh(p, rest or [q for q in group if q is not p], sum(q["t"] < p["t"] for q in rest) / max(1, len(rest))) for p in group if p["name"] not in made}
     kept, margin = [p for p in group if p["name"] in out and out[p["name"]][0]], np.inf
-    for p in sorted(rest, key=lambda p: -rank[p["name"]]):
-        n = p["name"]
+    wide, left = scenic(group), sorted(rest, key=lambda p: -rank[p["name"]])
+    most = max(1, round(FEW * len(group) ** GROWS))
+    alike = lambda p: max(((float(p["shows"] @ q["shows"]), q["name"]) for q in kept), default=(-1.0, None))
+    single = lambda p: p["name"] not in hdr and not p.get("merge")
+    filled = len({hdr[p["name"]] for p in kept if p["name"] in hdr}) + any(p.get("merge") for p in kept) + sum(map(single, kept))      # a set is one picture
+    while left:
+        # another picture of a landscape is worth more than a slightly better one of what is kept already
+        p = max(left, key=lambda p: rank[p["name"]] - PULL * np.clip((alike(p)[0] - OTHER) / (CLOSE - OTHER), 0, 1)) if wide and kept else left[0]
+        left = [q for q in left if q is not p]
+        n, (like, near) = p["name"], alike(p) if wide else (-1.0, None)
         if over := next((q["name"] for q in kept if same_view(p, q)), None):
             out[n] = (False, doubt[n][1], doubt[n][0]) if n in doubt else (False, "view", over)
             margin = min(margin, rank[over] - rank[n]) if over in rank else margin
+        elif like >= CLOSE or like >= OTHER and filled >= most:
+            out[n] = (False, "place", near)               # which of two such photos stays is a matter of taste, and no reason to ask
         else:
             kept.append(p)
+            filled += 1
             out[n] = (True, "only" if len(group) == 1 else "best", None)
             if len(group) == 1 and p["focus"][0] in ("soft", "borderline"):
                 margin = 0.0

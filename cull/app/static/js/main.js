@@ -52,6 +52,7 @@ function help() {
 
 let version = 0;
 async function ping() {
+  if (pc.updating) return;
   try {
     const r = await get("/api/ping");
     pc.mac = r.mac; pc.bin = r.bin; pc.example = r.example;
@@ -59,6 +60,7 @@ async function ping() {
     if (!version) version = r.version;
     if ($("#alarm").dataset.gone) { delete $("#alarm").dataset.gone; alarm(""); }
   } catch {
+    if (pc.updating) return;
     if (shell && $("#alarm").dataset.gone) shell.postMessage({what: "start"});      // the program for the Mac starts it again by itself
     $("#alarm").dataset.gone = "1"; alarm(shell ? "Keepers is starting again. Your saved decisions are safe." : `Keepers is closed. Open it again with its icon${pc.mac ? "" : " on the desktop"}. Your saved decisions are safe.`);
   }

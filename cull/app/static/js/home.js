@@ -1,6 +1,7 @@
 // The first page: the folders that were scanned, and opening another one.
-import {alarm, ask, count, dialog, el, get, icon, lasts, num, post, span, toast} from "./ui.js";
+import {ask, count, dialog, el, fill, get, icon, lasts, num, pc, post, span, toast} from "./ui.js";
 import {go} from "./main.js";
+import {about, offer, welcome} from "./update.js";
 
 async function open(path) {
   try {
@@ -43,30 +44,36 @@ function card(p, again) {
 }
 async function options(p, redraw) {
   const name = el("input", {value: p.title, maxLength: 80, "aria-label": "Name"}), later = el("input", {type: "checkbox", checked: p.later});
+  const many = el("select", {"aria-label": "Landscape photos to keep"}, [["fewer", "Fewer"], ["standard", "Standard"], ["more", "More"]].map(([v, t]) => el("option", {value: v, selected: v === p.landscapes}, t)));
   const v = await dialog({title: "Folder options", body: [el("label.field", {}, "Name in Keepers", name),
+    el("label.field", {}, "Landscapes", el("div", {}, many, el("small.dim", {}, "How many photos to keep of each landscape. Of 16 photos of one place, about 3, 5 or 8. Buildings, people and birds are not affected."))),
     el("label.bin", {}, later, el("span", {}, el("strong", {}, "Prefer later shots"), el("small", {}, "For photographers who repeat a photo until it is right: among photos that are about as good, the last one is kept. Folders that you open from now on start the same way."))),
     el("p.dim", {}, "“Remove from list” does not touch your photos. If you open the same folder again, its scan and your decisions are still here.")],
     buttons: [{text: "Remove from list", value: "hide"}, ...(p.scan.state === "ready" ? [{text: "Scan again", value: "scan", disabled: !p.online}] : []), {text: "Save", kind: "main", value: "name"}]});
   if (!v) return;
   if (v === "scan") return again(p.id).catch(e => toast(e.message));
-  try { const r = await post(`/api/title/${p.id}`, v === "hide" ? {hidden: true} : {title: name.value, later: later.checked}); if (r.again) go("scan", p.id); else redraw(); } catch (e) { toast(e.message); }
+  try { const r = await post(`/api/title/${p.id}`, v === "hide" ? {hidden: true} : {title: name.value, later: later.checked, landscapes: many.value}); if (r.again) go("scan", p.id); else redraw(); } catch (e) { toast(e.message); }
 }
 
 export default async function home(root) {
-  const list = el(".folders"), cards = el(".cards"), path = el("input", {placeholder: "Or paste the path of a folder", "aria-label": "Path of a folder", spellcheck: false});
+  const list = el(".folders"), cards = el(".cards"), foot = el("footer.foot"), path = el("input", {placeholder: "Or paste the path of a folder", "aria-label": "Path of a folder", spellcheck: false});
   const main = el("button.main.large", {}, icon("folder", 18), "Choose a folder");
   main.onclick = () => choose(main);
   path.onkeydown = e => { if (e.key === "Enter" && path.value.trim()) open(path.value); };
   root.append(el(".wrap", {}, el("section.start", {}, el("div", {}, el("h1", {}, "Choose the best photos of every scene"), el("p", {}, "Keepers scans a folder, picks the keepers, and shows you why. Scanning only reads your photos. Nothing is moved or deleted until you confirm it on the Finish page.")),
-    el(".open", {}, main, path)), cards, list));
-  let live = true, timer = 0;
+    el(".open", {}, main, path)), cards, list, foot));
+  let live = true, timer = 0, met = false;
   async function draw() {
     let h;
+    clearTimeout(timer);
     try { h = await get("/api/home"); } catch { timer = setTimeout(draw, 3000); return; }
-    if (!live) return;
-    cards.replaceChildren(...h.cards.map(c => el(".notice", {}, icon("card", 20), el("span", {}, `There is a memory card with photos in the computer: ${c.drive}`), el("button", {onclick: () => open(c.path)}, "Scan this card"))));
+    if (!live || pc.updating) return;
+    if (!met) { met = true; welcome(h.update); }
+    const fresh = offer(h.update, again => again ? location.reload() : draw());
+    fill(foot, about(h.update, draw));
+    cards.replaceChildren(...(fresh ? [fresh] : []), ...h.cards.map(c => el(".notice", {}, icon("card", 20), el("span", {}, `There is a memory card with photos in the computer: ${c.drive}`), el("button", {onclick: () => open(c.path)}, "Scan this card"))));
     list.replaceChildren(...(h.projects.length ? h.projects.map(p => card(p, draw)) : [el("p.dim", {}, "The folders that you scan appear here.")]));
-    timer = setTimeout(draw, h.projects.some(p => ["scanning", "waiting"].includes(p.scan.state)) ? 2000 : 15000);
+    timer = setTimeout(draw, h.update.looking || h.projects.some(p => ["scanning", "waiting"].includes(p.scan.state)) ? 2000 : 15000);
   }
   await draw();
   return {end() { live = false; clearTimeout(timer); }};

@@ -13,7 +13,7 @@ import numpy as np
 import fgaes
 import place
 
-STEPS = [("measure.py", "venv"), ("people.py", "venv"), ("blinks.py", "venv"), ("align.py", "venv"), ("things.py", "venv"), ("strangers.py", "venv"), ("taste.py", "venv"), ("signals.py", "venv")]
+STEPS = [("measure.py", "venv"), ("people.py", "venv"), ("blinks.py", "venv"), ("align.py", "venv"), ("things.py", "venv"), ("strangers.py", "venv"), ("horizon.py", "venv"), ("taste.py", "venv"), ("signals.py", "venv")]
 
 
 def where(part):

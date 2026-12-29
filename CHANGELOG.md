@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.1.0 (29 December 2026)
+
+**Updates**
+
+- Keepers now updates itself. When there is a new version, the home page says so, and one click installs it in a few seconds. This is the last version that has to be installed by hand.
+- Once a day it reads a small file on GitHub to find out. Nothing about you or your photos is sent, and it can be switched off under Updates, at the bottom of the home page.
+
+**Landscapes**
+
+- Photos of one place are now one scene, also when some minutes pass between them, and only the best few that differ from each other are kept. Before, nearly every photo of a sunrise or a hike was kept, because each one was a framing of its own.
+- New in the folder options: **Landscapes** sets how many are kept (Fewer, Standard, More).
+
+**How photos are compared**
+
+- Every flaw has a price, by how hard it is to repair afterwards. Closed eyes cost the most, a dark or a tilted photo the least. When all photos of a scene have a flaw, the one that is the easiest to repair stays.
+- A brighter photo no longer wins by itself. How much brighter it is, how bright it already is, and how much sharpness is lost for it are weighed together.
+- Highlights that are burnt out, also in the raw file, are a flaw of their own. A darker photo beside them is no longer marked as **Darker**.
+- Haze, and the sun in the lens, are no longer taken for light.
+- Noise is no longer taken for sharpness.
+- The tilt of a photo is measured, also when the camera did not write it down. It decides only between photos that are about as good.
+
+**Good to know**
+
+- One more model is downloaded at the first opening after the update (116 MB).
+- Folders that were scanned before keep their scenes and decisions. **Scan again** in the folder options measures what is new and decides again. Your own decisions stay. When scenes are joined, a scene that you already reviewed comes up again if there are photos in it that you have not seen there.
+
 ## 1.0.1 (29 December 2026)
 
 **Fixed**

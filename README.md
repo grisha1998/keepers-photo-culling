@@ -38,7 +38,7 @@ You come home from a trip with two thousand photos, and most of them are five ve
 | Computer | Windows 10 or 11, 64-bit | M1 chip or later, macOS 15 or later |
 | Memory | 16 GB | 16 GB |
 | Graphics | NVIDIA with 4 GB or more. Without one it runs on the processor, much more slowly | Built in |
-| Downloaded once, at the first opening | 11.7 GB (9.7 GB without NVIDIA) | 9.7 GB |
+| Downloaded once, at the first opening | 11.8 GB (9.8 GB without NVIDIA) | 9.8 GB |
 | Free space | 19 GB (13 GB without NVIDIA) | 13 GB |
 
 Keepers has no paid developer signature, so both systems show a warning the first time.
@@ -56,8 +56,9 @@ Step by step, with pictures: [Installing Keepers](docs/USER_GUIDE.md#2-installin
 
 ## Good to know
 
-- **Privacy.** No photo leaves your computer. There is no account and no statistics. The internet is used only to download the models. [More](SECURITY.md)
-- **It can be wrong.** On pairs of photos of people and places it made the same choice as a photographer in 75% of the cases, and with birds it is harder. [The test results, and what is still weak](docs/USER_GUIDE.md#13-how-far-you-can-trust-it)
+- **Privacy.** No photo leaves your computer. There is no account and no statistics. The internet is used only to download the models, and to look for a new version once a day, which you can switch off. [More](SECURITY.md)
+- **Updates.** When there is a new version, the home page says so. One click on **Update** installs it, and your scans and decisions stay.
+- **It can be wrong.** On pairs of photos of people and places it made the same choice as a photographer in 79% of the cases, and with birds it is harder. [The test results, and what is still weak](docs/USER_GUIDE.md#13-how-far-you-can-trust-it)
 - **Keep a backup** before you delete anything for good. Keepers comes without any warranty.
 
 ## Documentation

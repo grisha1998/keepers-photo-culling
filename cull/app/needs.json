@@ -956,6 +956,12 @@
    "sha256": "92b3de0065766a17180d6219858717dc9d03cdce8a3ca9576c97fd75aabb64f3"
   },
   {
+   "to": "models/geocalib/geocalib-pinhole.tar",
+   "url": "https://github.com/cvg/GeoCalib/releases/download/v1.0/geocalib-pinhole.tar",
+   "size": 116074121,
+   "sha256": "86d6aeacd8bbd974c59ce39f61854e00d36911c732ad89be471476fd708722ac"
+  },
+  {
    "to": "models/birdcull/eye_locator.pth",
    "url": "https://raw.githubusercontent.com/GabrielWon230446/BirdCull/4a89c874242b7df35b0ffb8d8483f70ce6f0727f/models/eye_locator.pth",
    "size": 68204347,

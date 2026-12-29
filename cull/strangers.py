@@ -20,6 +20,7 @@ TOUCH = 14                    # pixels of the small picture from the edge
 LEAST, MOST = 0.0008, 0.12    # shares of the frame
 NEAR = (0.10, 0.18)           # how far the other photo may be slid (share) and zoomed (logarithm)
 COMPANY = 8                   # at most so many photos are compared with one
+PART = 24                     # photos of one scene that one process looks at; a landscape may have hundreds
 
 
 def look(name):
@@ -81,9 +82,17 @@ def came_in(a, others):
     return sorted(found, reverse=True), len(layers)
 
 
-def scene(names):
+def company(names, n):
+    """The photos of the scene that were taken nearest to this one."""
+    i = names.index(n)
+    return sorted((m for m in names if m != n), key=lambda m: abs(names.index(m) - i))[:COMPANY]
+
+
+def scene(names, some=None):
+    """some: only these of the scene's photos, one part of a large scene."""
     cv2.setNumThreads(1)
-    seen, laid = {n: look(n) for n in names}, {}
+    some = some or names
+    seen, laid = {n: look(n) for n in names if n in some or any(n in company(names, m) for m in some)}, {}
     out = []
 
     def lies(n, m):
@@ -92,10 +101,9 @@ def scene(names):
             laid[m, n] = None if A is None else cv2.invertAffineTransform(np.asarray(A, np.float64))
         return laid[n, m]
 
-    for i, n in enumerate(names):
-        near = sorted((m for m in names if m != n), key=lambda m: abs(names.index(m) - i))[:COMPANY]
-        found, company = came_in(seen[n], [(seen[m], lies(n, m)) for m in near])
-        out.append(dict(name=n, company=company, found=found or []))
+    for n in some:
+        found, beside = came_in(seen[n], [(seen[m], lies(n, m)) for m in company(names, n)])
+        out.append(dict(name=n, company=beside, found=found or []))
     return out
 
 
@@ -104,12 +112,13 @@ def main(workers):
     _, groups, hdr = decide.prepared()
     done = {r["name"] for r in decide.lines(OUT.name)} if OUT.exists() else set()
     jobs = [[p["name"] for p in g if p["type"] in decide.CALM and p["name"] not in hdr] for g in groups]
-    jobs = sorted((j for j in jobs if len(j) > 1 and not set(j) <= done), key=lambda j: -len(j))
+    jobs = [(j, part) for j in jobs if len(j) > 1 for i in range(0, len(j), PART) if not done.issuperset(part := j[i:i + PART])]
+    jobs.sort(key=lambda j: -len(j[1]))
     with cf.ProcessPoolExecutor(place.hands(workers)) as pool, open(OUT, "a", encoding="utf-8") as f:
-        for job in cf.as_completed([pool.submit(scene, j) for j in jobs]):
+        for job in cf.as_completed([pool.submit(scene, *j) for j in jobs]):
             f.write("".join(json.dumps(r) + "\n" for r in job.result()))
             f.flush()
-    print(len(jobs), "scenes", sum(map(len, jobs)), "photos", round(time.time() - start), "s")
+    print(len(jobs), "parts", sum(len(part) for _, part in jobs), "photos", round(time.time() - start), "s")
 
 
 if __name__ == "__main__":

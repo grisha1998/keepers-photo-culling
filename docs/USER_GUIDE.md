@@ -50,12 +50,12 @@ The photos in the pictures are in the public domain or CC0. Some were blurred or
 | Memory | 16 GB or more | 16 GB or more |
 | Graphics | An NVIDIA card with 4 GB or more. Without one, Keepers runs on the processor, much more slowly | Built into the chip |
 | Installer | `Keepers-Setup.exe`, 28 MB | `Keepers.dmg`, 37 MB |
-| Downloaded once | 11.7 GB with an NVIDIA card, 9.7 GB without | 9.7 GB |
+| Downloaded once | 11.8 GB with an NVIDIA card, 9.8 GB without | 9.8 GB |
 | Free space | 19 GB with an NVIDIA card, 13 GB without | 13 GB |
 
 AMD and Intel graphics cards are not used. On such a computer Keepers runs on the processor.
 
-The internet is needed only for the one-time download.
+The internet is needed only for the one-time download, and for [updates](#15-updating-and-removing).
 
 ### Windows
 
@@ -113,6 +113,7 @@ Click **Download and set up**. Under **Models and their licenses** you can see w
 Other things that can appear here:
 
 - **There is a memory card with photos in the computer**, with a button **Scan this card**. It is safer and faster to copy the card to the computer first, and scan the copy.
+- **Keepers … is ready**, with the buttons **What’s new**, **Later** and **Update**. See [Updating](#15-updating-and-removing).
 - **N files could not be read and are left alone.** These are damaged or empty files. Point at the line to see their names. Keepers does not show them, move them or delete them.
 - **Folder not connected.** The drive is not plugged in. You can still look at the Library, but not finish.
 - **Finished.** You carried out the Finish page for this folder.
@@ -127,6 +128,7 @@ If you open a folder that was scanned before and has new photos in it, Keepers a
 |---|---|
 | **Name in Keepers** | Changes the name on the screen. The real folder keeps its name |
 | **Prefer later shots** | For photographers who repeat a photo until it is right. Among photos that are about as good, the last one is kept. It is off unless you turn it on. Folders that you open from then on start the same way |
+| **Landscapes** | How many photos of one landscape are kept: **Fewer**, **Standard** or **More**. Of 16 photos of one place, that is about 3, 5 or 8. Folders that you open from then on start the same way |
 | **Remove from list** | Hides the folder. The photos are not touched. If you open the same folder again, its scan and your decisions are still there |
 | **Scan again** | Looks for new photos and decides again. Your own decisions stay |
 
@@ -302,7 +304,7 @@ Everything that was measured in the photo. The white line is this photo, and the
 | **Sharpness** | Blur of the whole frame, the main subject and the eyes, as the width of an edge in pixels. Lower is sharper: up to 1.5 is sharp, from 2.1 is soft |
 | **Light** | Brightness, burnt-out highlights, blocked shadows, contrast and colourfulness |
 | **People** | Closed eyes, smile, looking away, head turned, loose hair, the number of faces and the largest one |
-| **Frame** | Size and place of the main subject, what the edges cut, a stranger's face or a foreign object at the edge, busy edges, leaning lines and camera tilt |
+| **Frame** | Size and place of the main subject, what the edges cut, a stranger's face or a foreign object at the edge, busy edges, leaning lines and tilt |
 
 Only the measures that fit the photo are shown. A landscape has no "Eyes closed".
 
@@ -414,6 +416,8 @@ Keepers cannot know whether you have another copy of your photos. **Keep a backu
 
 A **scene** is a run of photos of the same thing. Two photos in a row belong to the same scene if at most one second passed between them, if at most 6 seconds passed and they look alike, or if at most a minute passed and they look very much alike.
 
+**Landscapes** are joined over a longer time. Somebody who photographs a sunrise walks a little, waits for the light, and changes the direction. So photos of nature that show the same place belong to one scene as long as no more than 20 minutes pass from one to the next.
+
 Photos are compared only with others of their scene. A photo that is alone in its scene is kept.
 
 ### The main subject
@@ -434,19 +438,41 @@ The first rule that fits decides.
 | 4 | It is a photo of birds | The rules for birds, below |
 | 5 | It has a better near-duplicate | Rejected |
 | 6 | Another photo with the same framing has a higher score | Rejected |
-| 7 | Everything else | Kept |
+| 7 | It is a landscape, and enough photos of this place are kept that are better or show more | Rejected |
+| 8 | Everything else | Kept |
 
 ### People and places
 
-**Near-duplicates** are two photos of the same frame, with nothing entering, leaving or moving. One of them stays:
+**Near-duplicates** are two photos of the same frame, with nothing entering, leaving or moving. One of them stays, and everything about them is weighed together: sharpness, light, haze, noise and tilt.
 
-1. If there is a clear difference in light, more than an eighth of a stop, the brighter one stays, unless more of it is burnt out.
-2. Otherwise the one that is sharper where the camera focused stays.
-3. Otherwise both are weighed by their scores.
+**What cannot be repaired counts the most.** A photo that is a little dark or a little tilted is repaired in seconds in Lightroom. A photo that is out of focus is not. So every flaw has a price, by how hard it is to repair:
 
-**Flaws** are checked against other photos with the same framing, in this order: closed eyes, a stranger's face at the edge, a person or a vehicle cut by the edge, a person who is less sharp although the camera focused on them, less sharpness at the focus point, and less light. In a crowd, people who are cut by the edge are part of the scene and do not count.
+| | The flaw | Can it be repaired? | Price |
+|---|---|---|---|
+| 1 | Closed eyes | No | 30 points |
+| 2 | A stranger's face at the edge | Hardly | 25 |
+| 3 | The person is less sharp, although the camera focused on them | No | 20 |
+| 4 | A person or a vehicle cut by the edge | Sometimes, by cropping | 15 |
+| 5 | Less sharp at the focus point | Hardly | 10, and more the softer it is |
+| 6 | Light that is burnt out, also in the raw file | No | 8, and more the larger it is |
+| 7 | Haze, or the sun in the lens | Partly | Up to 10 |
+| 8 | Darker | Easily, up to a point | 3, and more the darker it is |
+| 9 | Noise | Mostly | 3 for a clear difference |
+| 10 | Tilt | In a second | Half a point for each degree |
+
+**The brighter photo does not simply win.** A little more light does not make up for a visible loss of focus. Much more light does make up for a loss that is hardly seen. Beyond a normal brightness, more light is no advantage at all.
+
+Flaws are checked against other photos with the same framing. In a crowd, people who are cut by the edge are part of the scene and do not count.
 
 **One photo of each framing is kept**, the one with the highest score. A different framing, closer or from another angle, is a view of its own. That is why several photos of one scene can be kept.
+
+### Landscapes
+
+In a landscape almost every step gives a new framing, so the rule above would keep nearly everything. For photos of nature in which nobody poses, one more rule therefore applies: **only the best few photos of a place are kept, and they have to differ from each other.**
+
+- The first one is the photo with the highest score. Each of the next ones is chosen for being good and for showing something else: other light, another direction, another foreground.
+- The number grows slowly with the number of photos: about 5 out of 16, and about 14 out of 100. **Landscapes** in the folder options makes it smaller or larger.
+- A really different picture does not count against this number, and is kept.
 
 ### Birds
 
@@ -463,8 +489,9 @@ The score goes from 0 to 100, and every photo starts at 50. **It compares only p
 | Part | Points | What it is |
 |---|---|---|
 | **People and places** | | |
-| Flaws | −15 to +15 | Clear flaws next to the other photos of the scene |
-| Light and focus | −5 to +5 | Next to the photos with the same framing |
+| Flaws | 0 and down | The prices above, for each kind of flaw once |
+| Light and focus | −16 to +16 | Next to the photos with the same framing |
+| Tilt | 0 to −7 | Half a point for each degree, if it is surely tilted |
 | What people prefer | −20 to +20 | A model that learned from choices that people made between similar photos |
 | Taken later | 0 to +10 | Only if **Prefer later shots** is on |
 | **Birds** | | |
@@ -490,12 +517,15 @@ The score goes from 0 to 100, and every photo starts at 50. **It compares only p
 | **Near-duplicate** | Almost the same picture as another one that is kept |
 | **A better photo has this framing** | Another photo with the same framing has a higher score |
 | **You kept another photo of this framing** | You chose another one, so this one is not needed |
+| **Better photos of this place are kept** | It is a landscape, and photos of the same place are kept that are better or show more. The panel names the most similar one |
+| **You kept a similar photo of this place** | The same, and the similar one was your choice |
 | **Eyes closed** | The eyes are closed here and open in another photo |
 | **Stranger's face at the edge** | A stranger's face shows at the edge of the frame |
 | **Something cut off at the edge** | The edge cuts a person or a vehicle, and another photo does not have this |
 | **Person is less sharp** | The person is sharper in another photo |
 | **Less sharp** | Another photo is sharper where the camera focused |
-| **Darker** | Another photo has the same framing and is brighter |
+| **Highlights burnt out** | Another photo has the same framing, and its bright parts still hold detail |
+| **Darker** | Another photo has the same framing and is brighter, without losing anything for it |
 | **Enough moments are kept** | Other moments of this bird scene are already kept |
 | **Head not visible** | The bird's head is hidden or turned away |
 | **Out of focus** | The subject is not sharp |
@@ -529,9 +559,9 @@ Keepers saves work. It does not have your eye. These are the results of our test
 
 | What was tested | Result |
 |---|---|
-| Pairs of photos of people and places, against the choice of one photographer (264 pairs) | The same choice in 75% |
+| Pairs of photos of people and places, against the choice of one photographer (264 pairs) | The same choice in 79%. What sharpness is worth next to light was set with 31 of these pairs |
 | Pairs of similar photos from a public dataset, two groups | The same choice as people in 70% and 84% |
-| 893 public scenes | The photo that people preferred was kept in 93% to 94%. A random choice gives 86% to 88% |
+| 893 public scenes, two groups | The photo that people preferred was kept in 89% and 93%. A random choice that keeps as many gives 82% and 80% |
 | Closed eyes, 600 public faces | 99% right |
 | Smile, 800 public faces | 90% right |
 
@@ -555,7 +585,7 @@ When Keepers chose differently, most of the time an almost identical photo staye
 
 - The scan, the search and the merging run on your computer. No photo, face or decision is sent anywhere.
 - There is no account, no statistics and no advertising.
-- Keepers goes online only to download the models and the libraries, from their publishers: GitHub, Hugging Face, PyTorch and PyPI.
+- Keepers goes online only to download the models and the libraries, from their publishers: GitHub, Hugging Face, PyTorch and PyPI, and to look for a new version on its page on GitHub, once a day. Nothing about you or your photos is sent. You can switch this off with **Updates**, at the bottom of the home page.
 - The window talks to a small server inside your computer (`127.0.0.1`). It cannot be reached from other computers.
 
 Everything is in one folder: on Windows the one that you chose in the installer, and on a Mac `Library/Application Support/Keepers` in your home folder, or the one that you chose.
@@ -564,6 +594,7 @@ Everything is in one folder: on Windows the one that you chose in the installer,
 |---|---|
 | `collections` | For every scanned folder: the results, your decisions, small copies of the photos and the merged pictures |
 | `models`, `libraries` | What was downloaded |
+| `updates` | Newer versions of the program |
 | `app.log` | The log of the program |
 
 **To back up your decisions**, copy the folder `collections`. The file `review.jsonl` in each collection is the one with your decisions.
@@ -572,7 +603,21 @@ Everything is in one folder: on Windows the one that you chose in the installer,
 
 ## 15. Updating and removing
 
-**Updating.** On Windows, open the new `Keepers-Setup.exe` and choose the same folder. On a Mac, drag the new Keepers to Applications and replace the old one. The models, the scans and your decisions stay.
+### Updating
+
+Once a day, Keepers looks on its page on GitHub for a newer version. When there is one, the home page says **Keepers … is ready**:
+
+- **What’s new** lists the changes.
+- **Update** downloads the new version, usually about 7 MB, and opens Keepers again with it. That takes a few seconds, and there is no installer and no warning. The models, the scans and your decisions stay. If a scan is running, update after it has ended.
+- **Later** hides the line for a week.
+
+If the new version needs another AI model, Keepers downloads it by itself before it opens. If the new version does not open on your computer, the one before it opens instead, and the home page says so.
+
+At the bottom of the home page you see which version you have. **Updates**, next to it, looks for a new version now, or switches off looking for one. The list of programs in Windows and **About Keepers** on a Mac still show the version that you installed.
+
+**From version 1.0**, which does not update itself, install the new version once by hand: on Windows, open the new `Keepers-Setup.exe` and choose the same folder. On a Mac, drag the new Keepers to Applications and replace the old one. The same is needed in the rare case that an update asks for a new installation; then the button is **Open the download page**.
+
+### Removing
 
 **Removing on Windows.** Settings › Apps › Installed apps › Keepers › Uninstall. You are asked whether to delete the scans and decisions as well.
 

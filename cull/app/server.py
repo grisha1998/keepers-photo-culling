@@ -21,6 +21,7 @@ import place
 import scan
 import search
 import system
+import update
 
 KINDS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png"}
 IDLE_CHECKS = 20                                          # the page calls every 10 s; after this many silent 15 s checks the server closes
@@ -31,7 +32,7 @@ LOG = place.HOME / ("cull/app.log" if place.HOME == place.ROOT else "app.log")
 class App:
     def __init__(self):
         self.scans, self.projects, self.finishes, self.silent, self.asking = scan.Scans(), {}, {}, 0, threading.Lock()
-        self.finder, self.closed = search.Finder(), False
+        self.finder, self.closed, self.update = search.Finder(), False, update.Update()
         self.version = max(f.stat().st_mtime_ns for f in [*HERE.glob("*.py"), *HERE.glob("static/**/*")]) // 10 ** 6
 
     def project(self, id):
@@ -45,6 +46,20 @@ class App:
     def busy(self):
         return self.scans.busy() or any(not f.over for f in self.finishes.values())
 
+    def renew(self, body):
+        """What the page asks about updates: {"go"}: install the new version, {"look"}: look for one now, {"on"}: whether to look by itself, {"page"}: open the page with the installers."""
+        if body.get("go") is True:
+            if self.busy():
+                raise finish.No("Keepers is still working. Update when it has finished.")
+            self.update.go()
+        elif body.get("look") is True:
+            self.update.look(now=True)
+        elif body.get("page") is True:
+            system.show(f"{update.PAGE}/latest")
+        elif body.get("on") in (True, False):
+            place.choose(updates=body["on"])
+        return self.update.state()
+
     # ---------- the first page
     def home(self):
         rows = []
@@ -53,7 +68,7 @@ class App:
             info = p.info
             if info["hidden"]:
                 continue
-            row = dict(id=p.id, title=info["title"], later=later(p), source=info["source"], online=p.online, scan=self.scans.state(d))
+            row = dict(id=p.id, title=info["title"], later=later(p), landscapes=place.many(p.info), source=info["source"], online=p.online, scan=self.scans.state(d))
             if (f := d / "unread.json").exists():
                 row["unread"] = json.loads(f.read_text("utf-8"))
             if p.ready:
@@ -63,7 +78,7 @@ class App:
                     logging.exception("cannot read %s", d)
                     row["broken"] = True
             rows.append(row | dict(at=max(f.stat().st_mtime for n in ("review.jsonl", "catalog.json", "project.json", "meta.jsonl") if (f := d / n).exists())))
-        return dict(projects=sorted(rows, key=lambda r: -r["at"]), cards=cards({r["source"].lower() for r in rows}))
+        return dict(projects=sorted(rows, key=lambda r: -r["at"]), cards=cards({r["source"].lower() for r in rows}), update=self.update.state())
 
     def open(self, path):
         """The collection of a folder; a new one is made for a folder that was never scanned."""
@@ -182,6 +197,8 @@ def handler(app, port):
                 return self.send(200, dict(app=NAME, build=system.build(), home=str(place.HOME), version=app.version, busy=app.busy(), mac=system.MAC, bin=system.BIN, example=system.EXAMPLE))
             if route == "/api/home":
                 return self.send(200, app.home())
+            if route == "/api/update":
+                return self.send(200, app.update.state())
             if m := re.fullmatch(r"/api/(scan|catalog|finish)/(\w{8})", route):
                 p = app.project(m[2])
                 if m[1] == "scan":
@@ -208,6 +225,8 @@ def handler(app, port):
             if self.path == "/api/close":                 # the installer asks for this before it replaces or removes the program
                 app.closed = True
                 return self.send(200, dict(closed=True))
+            if self.path == "/api/update":
+                return self.send(200, app.renew(body))
             if self.path == "/api/open":
                 return self.send(200, app.open(body.get("path")))
             m = re.fullmatch(r"/api/(decide|scan|plan|finish|show|title|search)/(\w{8})", self.path)
@@ -221,9 +240,10 @@ def handler(app, port):
             elif m[1] == "title":
                 title = str(body.get("title") or "").strip()[:80]
                 cull.note(p.data, **(dict(title=title) if title else {}), **(dict(hidden=True) if body.get("hidden") is True else {}))
-                if body.get("later") in (True, False) and body["later"] != later(p):
-                    cull.note(p.data, later=body["later"])
-                    place.choose(later=body["later"])      # folders that are opened from now on start the same way
+                new = {k: body[k] for k, now, can in (("later", later(p), (True, False)), ("landscapes", place.many(p.info), tuple(place.LANDSCAPES))) if body.get(k) in can and body[k] != now}
+                if new:
+                    cull.note(p.data, **new)
+                    place.choose(**new)                   # folders that are opened from now on start the same way
                     if p.ready and p.online:
                         app.scans.start(p.data)           # what was measured stays; only the choice is made again
                         return self.send(200, dict(saved=True, again=True))
@@ -268,29 +288,45 @@ def main(args=None):
     a = a.parse_args(args)
     logging.basicConfig(filename=LOG, level=logging.INFO, format="%(asctime)s %(message)s", encoding="utf-8")
     a.port = system.port(a.port, place.HOME)
-    if system.there(a.port, place.HOME):                  # already open: only bring up another window
-        return None if a.no_window else window(a.port)
     try:
         app = App()
-        server = Server(("127.0.0.1", a.port), handler(app, a.port))
+        for wait in (0.2, 0.5, 1, 2, 4, None):
+            if system.there(a.port, place.HOME):          # already open: only bring up another window
+                update.good()
+                return None if a.no_window or a.shown else window(a.port)
+            try:
+                server = Server(("127.0.0.1", a.port), handler(app, a.port))
+                break
+            except OSError:                               # the one before this has just ended, and its port is not free yet
+                if wait is None:
+                    raise
+                time.sleep(wait)
     except Exception:
         logging.exception("could not start")
         raise
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    update.good()
+    app.update.look()
     logging.info("started on %s", a.port)
     if not a.no_window and not a.shown:
         window(a.port)
     turn = 0
-    while app.silent < IDLE_CHECKS and not app.closed:    # counts checks, not hours, so waking from sleep does not close it
+    while app.silent < IDLE_CHECKS and not app.closed and (not app.update.ready or app.busy()):      # counts checks, not hours, so waking from sleep does not close it
         time.sleep(0.5)
         turn += 1
         if turn % 30:
             continue
         app.silent = 0 if a.no_window or app.busy() else app.silent + 1
+        app.update.look()                                 # once a day, for a window that stays open
     app.scans.end()
     app.finder.end()
+    if app.update.ready:
+        time.sleep(1)                                     # the page sees that it is over, and waits for the new version
     server.shutdown()
+    server.server_close()
     logging.info("closed")
+    if app.update.ready:
+        update.again(a.port, not a.no_window)
 
 
 if __name__ == "__main__":

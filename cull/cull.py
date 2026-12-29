@@ -31,6 +31,7 @@ STEPS = [("Reading dates and camera settings", "meta.py", MAIN, None),
          ("Comparing photos of the same scene", "align.py", MAIN, None),
          ("Comparing photos of the same scene", "things.py", MAIN, None),
          ("Comparing photos of the same scene", "strangers.py", MAIN, None),
+         ("Rating composition and mood", "horizon.py", MAIN, None),
          ("Rating composition and mood", "embed.py", MAIN, None),
          ("Rating composition and mood", "embed.py dino", MAIN, None),
          ("Rating composition and mood", "finegrain.py", MAIN, None),
@@ -43,9 +44,9 @@ STEPS = [("Reading dates and camera settings", "meta.py", MAIN, None),
          ("Choosing the keepers", "describe.py", MAIN, None)]
 # what must be finished before a step can start; a step that is not here waits for all those before it
 AFTER = {"app/previews.py": ["meta.py"], "measure.py": ["meta.py"], "people.py": ["meta.py"], "blinks.py": ["people.py"], "align.py": ["measure.py", "blinks.py"],
-         **dict.fromkeys(("persons.py", "depth.py", "species.py"), ["app/previews.py", "measure.py", "people.py", "blinks.py"]), "things.py": ["align.py"], "merge.py": ["measure.py", "people.py", "blinks.py", "app/previews.py"], "fuse.py": ["merge.py"], "strangers.py": ["app/previews.py", "align.py"],
+         **dict.fromkeys(("persons.py", "depth.py", "species.py", "horizon.py"), ["app/previews.py", "measure.py", "people.py", "blinks.py"]), "things.py": ["align.py"], "merge.py": ["measure.py", "people.py", "blinks.py", "app/previews.py"], "fuse.py": ["merge.py"], "strangers.py": ["app/previews.py", "align.py"],
          **dict.fromkeys(("embed.py", "embed.py dino", "finegrain.py"), ["app/previews.py"])}
-GRAPHICS = {"measure.py", "people.py", "persons.py", "depth.py", "species.py", "things.py", "embed.py", "embed.py dino", "finegrain.py"}      # work on the graphics card, one at a time
+GRAPHICS = {"measure.py", "people.py", "persons.py", "depth.py", "species.py", "horizon.py", "things.py", "embed.py", "embed.py dino", "finegrain.py"}      # work on the graphics card, one at a time
 
 
 def lines(path):
@@ -125,7 +126,7 @@ def collection(source, name=None, there=None):
     while data.exists():
         data, n = HOME / f"{name} {n}", n + 1
     data.mkdir(parents=True)
-    note(data, source=str(source), title=title + data.name[len(name):], later=place.settings()["later"])      # later: see place.py
+    note(data, source=str(source), title=title + data.name[len(name):], later=place.settings()["later"], landscapes=place.many(place.settings()))      # see place.py
     return data
 
 

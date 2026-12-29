@@ -2,7 +2,7 @@
 
 export const $ = (query, root = document) => root.querySelector(query);
 
-/** What the server said about this computer: mac, bin (what it calls its recycle bin), example (a path of a folder). */
+/** What the server said about this computer, and whether a new version is being installed: mac, bin (what it calls its recycle bin), example (a path of a folder). */
 export const pc = {mac: false, bin: "Recycle Bin", example: ""};
 /** The window around this page, when it is the program for the Mac; null in Edge or another browser. */
 export const shell = window.webkit?.messageHandlers?.keepers ?? null;
@@ -32,7 +32,7 @@ const PATHS = {
   folder: "M2.5 5.5h5l1.7 2h8.3v8.5h-15z", card: "M5 2.5h8l3 3v12H5zM8 5v3M10.5 5v3M13 6v2", grid: "M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z",
   one: "M3 4h14v12H3z", two: "M2.5 4.5h7v11h-7zM10.5 4.5h7v11h-7z", focus: "M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4M10 8v4M8 10h4", boxes: "M3 5h8v8H3zM9 9h8v7H9z",
   star: "M10 2.8l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 8.1l5-.7z", undo: "M7 4L3.5 7.5 7 11M3.8 7.5H12a4.2 4.2 0 010 8.5H8", warn: "M10 3l7.5 13.5h-15zM10 8v4M10 14v.6",
-  help: "M7.5 7.6a2.5 2.5 0 114 2c-1 .7-1.5 1.1-1.5 2.2M10 14.4v.6", more: "M5 10h.01M10 10h.01M15 10h.01", panel: "M3 4h14v12H3zM12.5 4v12", open: "M8 4H4v12h12v-4M11 4h5v5M16 4l-7 7", wait: "M10 5v5l3 2",
+  fresh: "M10 3v9M6 8.5l4 4 4-4M4 16.5h12", help: "M7.5 7.6a2.5 2.5 0 114 2c-1 .7-1.5 1.1-1.5 2.2M10 14.4v.6", more: "M5 10h.01M10 10h.01M15 10h.01", panel: "M3 4h14v12H3zM12.5 4v12", open: "M8 4H4v12h12v-4M11 4h5v5M16 4l-7 7", wait: "M10 5v5l3 2",
 };
 export function icon(name, size = 16) {
   const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");

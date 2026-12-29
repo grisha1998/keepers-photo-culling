@@ -2,7 +2,8 @@
 usage: trial.py photos FOLDER       downloads seven photos and makes scenes of them: sharp, soft and dark versions, an exposure bracket, a panorama; and one raw photo.
                                     When Wikimedia refuses many downloads in a row, keep them as trial-photos.tar in a release named "trial": the workflow takes that one first
        trial.py setup PORT          starts the download of the models, and waits until the program is open
-       trial.py scan PORT FOLDER    scans the folder and prints how long each step took and what was decided"""
+       trial.py scan PORT FOLDER    scans the folder and prints how long each step took and what was decided
+       trial.py update PORT         installs the update that is offered (KEEPERS_UPDATES says where), and waits until the program is open again"""
 import datetime
 import json
 import pathlib
@@ -99,6 +100,25 @@ def setup(port):
     raise SystemExit("the setup did not end")
 
 
+def update(port):
+    talk(port, "/api/update", dict(look=True))
+    s, scans = talk(port, "/api/update"), len(talk(port, "/api/home")["projects"])
+    print(s)
+    talk(port, "/api/update", dict(go=True))
+    begun = time.time()
+    while time.time() - begun < 120:
+        time.sleep(0.5)
+        try:
+            now = talk(port, "/api/ping")
+        except (OSError, ValueError):
+            continue
+        if now["build"] == s["new"]["version"]:
+            print(f"{s['build']} became {now['build']} after {time.time() - begun:.0f} s")
+            assert now.get("setup") or len(talk(port, "/api/home")["projects"]) == scans
+            return
+    raise SystemExit(f"it is still {talk(port, '/api/ping')}")
+
+
 def scan(port, folder):
     n = talk(port, "/api/open", dict(path=str(folder)))["id"]
     talk(port, f"/api/scan/{n}", dict(go=True))
@@ -120,4 +140,4 @@ def scan(port, folder):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    {"photos": lambda to: photos(pathlib.Path(to)), "setup": lambda port: setup(int(port)), "scan": lambda port, folder: scan(int(port), pathlib.Path(folder).resolve())}[what](*rest)
+    {"photos": lambda to: photos(pathlib.Path(to)), "setup": lambda port: setup(int(port)), "update": lambda port: update(int(port)), "scan": lambda port, folder: scan(int(port), pathlib.Path(folder).resolve())}[what](*rest)

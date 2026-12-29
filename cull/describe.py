@@ -87,9 +87,10 @@ def places(photos, i, shown):
     return dict(close=previews.closeup(shown, p), aimed=previews.focus_area(decide.af_boxes(p["meta"] | dict(foc=boxes), p["w"], p["h"]), p["w"], p["h"]))
 
 
-def level(m):
-    """How far the camera was from standing straight or lying straight, in degrees, as it measured itself."""
-    return round(abs((m["roll"] + 45) % 90 - 45), 1) if m.get("roll") is not None else None
+def level(p):
+    """How far the photo is from level, in degrees; None where that is not sure."""
+    roll, turn = p["meta"].get("roll"), p.get("turn")
+    return round(abs((roll + 45) % 90 - 45), 1) if roll is not None else round(abs(turn[0]), 1) if turn and turn[1] < 3 else None
 
 
 def main():
@@ -127,7 +128,7 @@ def main():
             rows.append(dict(name=n, bytes=dict(jpg=size(f), raw=size(raw)) if there else before.get(n) or dict(jpg=None, raw=None), file=f.relative_to(place.SRC).as_posix() if f else None, raw=raw.relative_to(place.SRC).as_posix() if raw else None, w=p["w"], h=p["h"], time=m["time"], type=p["type"],
                              final=q["final"], auto=p["auto"], said=p["said"], twin=p["twin"].split("which is ")[1] if "which is " in p["twin"] else None, stars=stars.get(n), set=sets.get(n), kinds=kinds.get(n, []),
                              score=total, parts=parts, against=(p["notes"] or {}).get("against", []), ahead=(p["notes"] or {}).get("ahead", []),
-                             focus=[p["focus"][0], p["focus"][1] and round(float(p["focus"][1]), 2)], measures={k: v for k, v in (signals.get(n, {}) | dict(level=level(m))).items() if k != "name" and v is not None},
+                             focus=[p["focus"][0], p["focus"][1] and round(float(p["focus"][1]), 2)], measures={k: v for k, v in (signals.get(n, {}) | dict(level=level(p))).items() if k != "name" and v is not None},
                              found=found(p, blinks.get(n, {}).get("blinks")), af=[around(*b, p) for b in p["af"]], **places(photos, i, q),
                              shot=dict(shutter=m["shutter"], f=m["f"], iso=m["iso"], focal=m["focal"], bias=m.get("bias", 0), lens=m.get("lens", ""), camera=m.get("camera", ""))))
     plain = lambda v: v.item() if hasattr(v, "item") else str(v)

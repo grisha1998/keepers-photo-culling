@@ -64,6 +64,12 @@ def mark(kind):
     return hashlib.sha256(json.dumps([NEEDS["libraries"][kind], NEEDS["models"]], sort_keys=True).encode()).hexdigest()[:16]
 
 
+def sizes(needs):
+    """What a version needs, in short, so that another version can tell what it would have to download: [bytes, a mark that changes with the files] of the libraries of every kind of computer, and of every model"""
+    short = lambda rows: [sum(w["size"] for w in rows), hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()[:16]]
+    return dict(libraries={kind: short(rows) for kind, rows in needs["libraries"].items()}, models=[short([m]) for m in needs["models"]])
+
+
 def ready():
     try:
         r = json.loads(READY.read_text("utf-8"))
@@ -468,16 +474,20 @@ def handler(setup, port):
     return Handler
 
 
-def main(port, window):
+def main(port, window, opened=lambda: None):
     """Shows the page until everything is in place. Returns whether it is."""
     HOME.mkdir(parents=True, exist_ok=True)
     setup = Setup()
     logging.info("first time: %s", setup.computer)
+    if READY.exists():                                    # it was set up before, and this version needs something more: that is fetched without asking again
+        with contextlib.suppress(Bad):
+            setup.start()
 
     class Server(http.server.ThreadingHTTPServer):
         daemon_threads, allow_reuse_address = True, not system.WINDOWS
     server = Server(("127.0.0.1", port), handler(setup, port))
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    opened()
     setup.asked = time.time()
     window()
     while not setup.over and not setup.closed and (setup.on or time.time() - setup.asked < 300):      # the window was closed, and nothing is being downloaded
