@@ -4,6 +4,8 @@ import ctypes
 import json
 import os
 import pathlib
+import platform
+import re
 import socket
 import subprocess
 import sys
@@ -59,6 +61,25 @@ def build():
     """Which version this is; empty where it is developed."""
     f = pathlib.Path(__file__).resolve().parents[1] / "version.txt"
     return f.read_text("utf-8").strip() if f.exists() else ""
+
+
+def installed():
+    """How Keepers is started: with the Python and the start.py that were installed. That one opens the newest version that works."""
+    base = pathlib.Path(os.environ.get("KEEPERS_BASE") or pathlib.Path(__file__).resolve().parents[1])
+    own = base.parent / ("python/pythonw.exe" if WINDOWS else "python/bin/python3")
+    return [str(own) if own.exists() else sys.executable, "-X", "utf8", str(base / "cull/app/start.py")]
+
+
+def launch(command, drop=()):
+    """Starts a program that stays open when this one ends."""
+    quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return subprocess.Popen(command, env={k: v for k, v in os.environ.items() if k not in drop}, **quiet, **QUIET)
+
+
+def release():
+    """The version of Windows or macOS, as numbers."""
+    said = platform.mac_ver()[0] if MAC else platform.version()
+    return tuple(int(x) for x in re.findall(r"\d+", said)[:3])
 
 
 def there(port, home):

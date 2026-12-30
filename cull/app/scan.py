@@ -52,7 +52,7 @@ class Scans:
         except Exception as e:                            # a full disk, a card that was pulled out
             done = wrong.append(f"The scan stopped: {e}")
         stopped = bool(scan["hold"].get("stop"))
-        (data / "scan.json").write_text(json.dumps(dict(done=bool(done), stopped=stopped, error=wrong[-1] if wrong and not stopped else None, step=scan["hold"].get("failed", scan["step"]), seconds=round(time.time() - scan["begun"]))), encoding="utf-8")
+        (data / "scan.json").write_text(json.dumps(dict(done=bool(done), stopped=stopped, error=wrong[-1] if wrong and not stopped else None, step=scan["hold"].get("failed", scan["step"]), measures=cull.MEASURES if done else place.note(data / "scan.json").get("measures"), seconds=round(time.time() - scan["begun"]))), encoding="utf-8")
         with self.lock:
             self.next()
 

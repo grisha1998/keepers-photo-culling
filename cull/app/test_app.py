@@ -171,6 +171,38 @@ class Folder(unittest.TestCase):
         self.p.decide(dict(id=f"decision-{i[0]}", kind="photo", name=name, keep=keep, stars=stars))
 
 
+class Older(Folder):
+    """A folder that was scanned by an older version, after a newer one came."""
+    def scan(self, done=True):
+        def run(data, tell, hold):
+            return done or tell(None, "wrong")
+        s = scan.Scans()
+        with mock.patch.object(cull, "run", run):
+            s.start(self.data)
+            while s.busy():
+                time.sleep(0.01)
+
+    def test_a_second_scan_is_offered_when_it_finds_out_more(self):
+        self.assertTrue(cull.behind(self.data))           # from the first version, which did not write down what it measures
+        (self.data / "horizon.jsonl").write_text("")
+        with mock.patch.object(cull, "MEASURES", 2):
+            self.assertFalse(cull.behind(self.data))      # from 1.1 or 1.2
+        with mock.patch.object(cull, "MEASURES", 7):
+            self.assertTrue(cull.behind(self.data))
+            self.scan(done=False)
+            self.assertTrue(cull.behind(self.data))       # it did not get to the end
+            self.scan()
+            self.assertFalse(cull.behind(self.data))
+            self.scan(done=False)
+            self.assertFalse(cull.behind(self.data))      # what was found out before is still there
+        with mock.patch.object(cull, "MEASURES", 8):
+            self.assertTrue(cull.behind(self.data))
+
+    def test_one_that_was_never_scanned_is_not_behind(self):
+        (self.data / "catalog.json").unlink()
+        self.assertFalse(cull.behind(self.data))
+
+
 class Library(Folder):
     def test_the_software_decides_until_the_user_does(self):
         look = lambda p: {r["name"]: (r["keep"], r["mine"], r["changed"]) for r in p.catalog()["photos"]}
@@ -799,17 +831,27 @@ class Safety(unittest.TestCase):
     def test_an_update_removes_only_older_versions_of_the_program(self):
         text = (HERE / "update.py").read_text("utf-8")
         got = [line.strip() for line in text.splitlines() if re.search(self.RISKY, line)]
-        self.assertEqual(got, ["system.swap(new, NOTE)", "shutil.rmtree(d, ignore_errors=True)", "shutil.rmtree(d)", "system.swap(new, to)"])
-        for where in ('FOLDER = place.HOME / "updates"', "for d in FOLDER.iterdir():", 'new, to = FOLDER / "new", FOLDER / v', "for d in (new, to):"):
+        self.assertEqual(got, ["system.swap(new, NOTE)", "os.replace(d, gone)", "shutil.rmtree(gone, ignore_errors=True) if gone.is_dir() else gone.unlink()", "shutil.rmtree(d)", "system.swap(new, to)"])
+        for where in ('FOLDER = place.HOME / "updates"', "old += [d for d in FOLDER.iterdir() if d.is_dir() and number(d.name) > (0, 0, 0) and d.name not in codes]", 'new, to = FOLDER / "new", FOLDER / v', "for d in (new, to):",
+                      # what only older versions used: folders with these names, and models that the list of a version names
+                      'old = [d for d in [place.HOME / "libraries", *FOLDER.iterdir()] if d.is_dir() and (d.name == "libraries" or re.fullmatch(r"(lib|python|exiftool|window)-\\w+(\\.new|\\.old)?|new", d.name))',
+                      'if m["to"].startswith("models/") and ".." not in m["to"]', "old.append(first.LOADS)", "for d in {d for d in old if d.exists()}:", 'gone = d.with_name(f"{d.name}.old")'):
             self.assertEqual(text.count(where), 1, where)
         self.assertEqual(text.count("FOLDER ="), 1)
 
     def test_the_first_time_removes_only_what_it_downloaded(self):
         text = (HERE / "first.py").read_text("utf-8")
-        got = [line.strip() for line in text.splitlines() if re.search(r"rmtree|\.unlink|os\.remove|\.rename\(|SHFileOperationW", line)]
-        self.assertEqual(got, ["note.unlink(missing_ok=True)", "part.unlink()", "note.unlink(missing_ok=True)", "shutil.rmtree(new, ignore_errors=True)", "shutil.rmtree(LIBRARIES, ignore_errors=True)",
-                               "part.unlink()", "f.unlink()", "f.unlink()", "shutil.rmtree(LOADS, ignore_errors=True)"])
-        self.assertIn('LIBRARIES, READY, LOADS = place.HOME, place.HOME / "libraries", place.HOME / "ready.json", place.HOME / "downloads"', text)
+        got = {}
+        for part in re.split(r"\n(?=def |class |    def )", text):
+            if lines := [line.split("#")[0].strip() for line in part.splitlines() if re.search(r"rmtree|\.unlink|os\.remove|\.rename\(|os\.rename|SHFileOperationW", line)]:
+                got[re.search(r"def (\w+)", part)[1]] = lines
+        box, new = ["shutil.rmtree(box, ignore_errors=True)"], ["shutil.rmtree(new, ignore_errors=True)"]
+        self.assertEqual(got, dict(close=["note.unlink(missing_ok=True)", "part.unlink()", "note.unlink(missing_ok=True)"], python_from=box, exiftool_from=[*box, "shutil.rmtree(inner / x, ignore_errors=True)", *box],
+                                   unpack=new, one=["to.unlink(missing_ok=True)", "shutil.rmtree(to_, ignore_errors=True)"], build=["part.unlink()", "f.unlink()"], put=["f.unlink()"], window_from=[*new, *new],
+                                   renew_window=["shutil.rmtree(x)", "os.rename(app, old)", "os.rename(ready_, app)", "os.rename(old, app)", "shutil.rmtree(ready_, ignore_errors=True)"], work=["shutil.rmtree(LOADS, ignore_errors=True)"]))
+        for where in ('HOME, LOADS, UPDATES = place.HOME, place.HOME / "downloads", place.HOME / "updates"', 'box = to.with_name(f"{to.name}.new")', 'new, to_, have = HOME / "libraries.new", libraries(kind), kept(kind)', 'new = to.with_name(f"{to.name}.new")',
+                      'first_, own = HOME / "libraries", UPDATES / f"lib-', 'to = new.joinpath(*x)', 'ready_, old = app.with_name(".Keepers new.app"), app.with_name(".Keepers old.app")', "for x in (ready_, old):"):
+            self.assertIn(where, text)
 
     def test_only_the_last_page_uses_the_recycle_bin(self):
         text = (HERE / "bins.py").read_text("utf-8")

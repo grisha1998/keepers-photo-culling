@@ -6,6 +6,7 @@ Free, open source, and everything runs on your own computer.</p>
 <a href="https://github.com/grisha1998/keepers-photo-culling/releases/latest">Download</a> ·
 <a href="docs/QUICK_START.md">Quick start</a> ·
 <a href="docs/USER_GUIDE.md">User guide</a> ·
+<a href="CHANGELOG.md">What is new</a> ·
 <a href="docs/he/QUICK_START.md">עברית</a>
 </p>
 
@@ -56,10 +57,16 @@ Step by step, with pictures: [Installing Keepers](docs/USER_GUIDE.md#2-installin
 3. Go over the scenes in **Review**. `P` keeps, `X` rejects, `Enter` approves and goes on.
 4. On **Finish**, choose where the kept photos go and what happens to the rest. The first time, choose **Copy** and **A separate folder**: nothing is deleted.
 
+## What is new
+
+**1.3.0** (30 December 2026): updates bring everything that a new version needs, such as new models, with one click and while you go on working. You can go back to the version before.
+
+What changed in every version, and whether it is worth scanning a folder again: [Changelog](CHANGELOG.md).
+
 ## Good to know
 
 - **Privacy.** No photo leaves your computer. There is no account and no statistics. The internet is used only to download the models, and to look for a new version once a day, which you can switch off. [More](SECURITY.md)
-- **Updates.** When there is a new version, the home page says so. One click on **Update** installs it, and your scans and decisions stay.
+- **Updates.** When there is a new version, the home page says so. One click on **Update** gets it with everything that it needs, while you go on working. Your scans and decisions stay, and you can go back to the version before.
 - **It can be wrong.** On pairs of photos of people and places it made the same choice as a photographer in 79% of the cases, and with birds it is harder. [The test results, and what is still weak](docs/USER_GUIDE.md#13-how-far-you-can-trust-it)
 - **Keep a backup** before you delete anything for good. Keepers comes without any warranty.
 
@@ -70,7 +77,7 @@ Step by step, with pictures: [Installing Keepers](docs/USER_GUIDE.md#2-installin
 | [Quick start](docs/QUICK_START.md) | One page, enough to begin. Also in [Hebrew](docs/he/QUICK_START.md) |
 | [User guide](docs/USER_GUIDE.md) | Every page and every button, how the decisions are made, and troubleshooting |
 | [Development](docs/DEVELOPMENT.md) | How it is built, running it from the source, the tests, and making the installers |
-| [Changelog](CHANGELOG.md) | What changed in each version |
+| [Changelog](CHANGELOG.md) | All versions in one table, and everything that changed in each of them |
 | [Contributing](CONTRIBUTING.md) | How to report a problem or suggest a change |
 
 ## License

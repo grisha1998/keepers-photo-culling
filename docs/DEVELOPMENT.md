@@ -99,8 +99,8 @@ python -X utf8 -m unittest test_app test_first test_update
 | `test_tool.py` | Reading a folder, and running, stopping and continuing the steps |
 | `test_amount.py` | The slider: the order in which photos are left out and come back |
 | `app/test_app.py` | Decisions, the slider, the library, the server, and every way to finish, on made-up files |
-| `app/test_first.py` | The first opening, and that nothing of the developer gets into the package |
-| `app/test_update.py` | Updates: finding, checking and opening a newer version, and going back when it does not open |
+| `app/test_first.py` | The first opening, downloading only what changed, and that nothing of the developer gets into the package |
+| `app/test_update.py` | Updates: finding a newer version, preparing it with all that it needs, stopping, a connection that is cut, opening it, and going back |
 
 ## The steps of the scan
 
@@ -199,7 +199,7 @@ The version is in `installer/version.txt`. After a change of a library or a mode
 
 ```powershell
 python installer\pack.py windows OUT DOWNLOADS
-ISCC.exe /DPack=OUT /DVersion=1.2.0 /OFOLDER installer\windows\keepers.iss
+ISCC.exe /DPack=OUT /DVersion=1.3.0 /OFOLDER installer\windows\keepers.iss
 ```
 
 **Mac**, on a Mac with Apple's command line tools:
@@ -208,21 +208,70 @@ ISCC.exe /DPack=OUT /DVersion=1.2.0 /OFOLDER installer\windows\keepers.iss
 bash installer/mac/build.sh OUT
 ```
 
-GitHub does the same for every tag that begins with `mac-` (`.github/workflows/mac.yml`), and tries the result: it installs the program, downloads the models, runs the tests, updates itself to a trial version, and scans a folder of free photos. The disk image is the artifact **Keepers** of that run.
+GitHub does the same for every tag that begins with `mac-` (`.github/workflows/mac.yml`), and tries the result: it installs the program, downloads the models, runs the tests, scans a folder of free photos, and takes a trial update in which everything is different, from the published version and from this one. The disk image is the artifact **Keepers** of that run.
 
 Neither installer is signed with a paid certificate.
 
 ## Updates and releases
 
-An installed Keepers updates itself (`cull/app/update.py`). An update is only the code and the small models, the same file for Windows and the Mac:
+An installed Keepers updates itself (`cull/app/update.py`), and everything can change in an update. Nobody has to install again. A release is made of four files: `Keepers-Setup.exe`, `Keepers.dmg`, and the two that this writes:
 
 ```powershell
-python installer\pack.py update OUT
+python installer\pack.py update OUT 1.3.0 Keepers.dmg
 ```
 
-This makes `Keepers-update.zip` and `update.json`, with the version, the fingerprint of the file, what is new (from `CHANGELOG.md`), and what else has to be downloaded.
+`Keepers-update.zip` is the code and the small models, the same for Windows and the Mac. `update.json` has the version, the fingerprint of that file, what is new (from `CHANGELOG.md`), what the version needs, and the oldest Windows and macOS. The installed program reads it from the latest release. Upload all four to a draft, and publish it when they are all there.
 
-- The program reads `update.json` from the latest release, and the file from the release `v` + version. So **every release needs all four files**: `Keepers-Setup.exe`, `Keepers.dmg`, `Keepers-update.zip` and `update.json`. Upload them to a draft, and publish it when they are all there.
-- The update is unpacked to `updates/VERSION` beside the scans. The installed program is not changed. Its `start.py` opens the newest version that works, and goes back when one fails: at once after an error, and after three silent ends.
-- `start.py`, Python, ExifTool and the Mac window belong to the installation, and an update cannot change them. When a version needs others, raise `BASE` in `installer/pack.py`. Older installations then offer the download page instead of the button **Update**.
-- `KEEPERS_UPDATES=http://127.0.0.1:9100` looks for updates in another place. To try one, make it with `pack.py update OUT 9.9.9`, and serve the folder with `python -m http.server 9100`.
+### What to write for a new version
+
+[CHANGELOG.md](../CHANGELOG.md) is the one place that tells what changed in every version. The program shows the points of a version under **What’s new**, so write them for the people who use it.
+
+1. The number in `installer/version.txt`.
+2. In the changelog, a section with the changes, and a row in the table at its top.
+3. The line under **What is new** in the README, and the row in the [Hebrew quick start](he/QUICK_START.md).
+4. The guides, for every page or button that changed.
+
+`test_update.py` fails when the first three do not fit together.
+
+### What happens after a click on Update
+
+1. The code is unpacked to `updates/VERSION`, beside the scans. The installed program is not changed.
+2. The old version starts `first.py --prepare` of the new one, which downloads what is missing and tries all of it, while the old version stays open. What it says about its progress goes to the page. Stopping it, or a cut connection, costs at most the pieces that were on their way.
+3. Only now `updates/state.json` names the new version. The program ends, and the `start.py` that was installed opens the new one.
+4. When it does not open, the version before it is opened: at once after an error, and after three silent ends.
+5. The second time that it opens, `update.tidy()` removes what only older versions needed.
+
+Versions 1.1 and 1.2 do only the first and the third step. Then the new version finds at its start that something is missing, and gets it on the page of the first time, with a way back.
+
+### What can change, and where it goes
+
+| What | How to change it | Where it is on the user's computer |
+|---|---|---|
+| Code, pages, colours, small models | Just change it | `updates/VERSION` |
+| The icon on Windows | `cull/app/icon.ico` | `Keepers.ico` is written again |
+| Libraries | `installer/pins.py` writes `needs.json` | `updates/lib-…`. Only wheels that changed are downloaded. The files of the others are linked, and take no room |
+| A large model | `installer/pins.py`. **A changed model needs a new file name**, because the older version may still need the old one | `models` |
+| Python, ExifTool | `parts` in `needs.json`: address, size, SHA-256 | `updates/python-…`, `updates/exiftool-…` |
+| The Mac window (`Keepers.swift`, `Info.plist`, its icon) | Raise `window` in `needs.json`, and give `pack.py update` the `Keepers.dmg` | `Keepers.app` is replaced, or opened from `updates/window-…` when macOS does not allow that |
+| The oldest Windows or macOS | `least` in `needs.json` | Older ones are told, and keep their version |
+| What the scan finds out | A step that measures something else writes to **a file with a new name**. Raise `MEASURES` in `cull.py`, and scanned folders offer **Scan again** | `collections` |
+
+### Rules that keep every older version able to update
+
+- What is in `update.json` is only added to. Versions 1.1 and 1.2 read `base`, and would ask for a new installation if it were not 1. So `BASE` in `pack.py` stays 1.
+- `start.py`, `first.py`, `update.py`, `system.py` and `place.py` of a new version begin in the Python that was installed long ago. They use only what comes with Python, and no newer syntax than that of 3.14.
+- A new version has to work in an older Mac window too: it runs in it until the window is replaced.
+- An older version may open a collection again after the user went back. So fields in its files are only added, never renamed or given another meaning.
+- Old releases stay online. A version that was skipped is not needed, because every update is complete.
+
+### Trying an update before it is published
+
+`installer/trial/newer.py` makes an update in which everything is different, and serves it. The installed Keepers finds it with `KEEPERS_UPDATES`:
+
+```powershell
+python installer\trial\newer.py make SHELF 9.9.9 python exiftool library model design
+python installer\trial\newer.py serve SHELF
+$env:KEEPERS_UPDATES = "http://127.0.0.1:9100"      # and open the installed Keepers from here
+```
+
+It can also make updates that must not be taken: `broken`, `gone` and `huge`. The files `speed` and `cut` beside the folder make the line slow or break it. Always try an update from the version that people have, and not only from the last code.

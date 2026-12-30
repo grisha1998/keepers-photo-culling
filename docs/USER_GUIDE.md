@@ -2,7 +2,7 @@
 
 Keepers is a desktop program that chooses the best photos of a trip or an event. It scans a folder, divides the photos into scenes, decides for every photo whether to keep or reject it, and explains why. You go over the decisions, correct what is wrong, and at the end confirm what happens to the files.
 
-This is the full guide. For one page that is enough to begin, see the [quick start](QUICK_START.md).
+This is the full guide. For one page that is enough to begin, see the [quick start](QUICK_START.md). What changed in each version is in the [changelog](../CHANGELOG.md).
 
 **Contents**
 
@@ -113,7 +113,8 @@ Click **Download and set up**. Under **Models and their licenses** you can see w
 Other things that can appear here:
 
 - **There is a memory card with photos in the computer**, with a button **Scan this card**. It is safer and faster to copy the card to the computer first, and scan the copy.
-- **Keepers … is ready**, with the buttons **What’s new**, **Later** and **Update**. See [Updating](#15-updating-and-removing).
+- **Keepers … is available**, with the buttons **What’s new**, **Later** and **Update**. See [Updating](#15-updating-and-removing).
+- **This version finds out more than the one that scanned this folder**, on a folder, with the button **Scan again**. Your decisions stay.
 - **N files could not be read and are left alone.** These are damaged or empty files. Point at the line to see their names. Keepers does not show them, move them or delete them.
 - **Folder not connected.** The drive is not plugged in. You can still look at the Library, but not finish.
 - **Finished.** You carried out the Finish page for this folder.
@@ -624,7 +625,7 @@ Everything is in one folder: on Windows the one that you chose in the installer,
 |---|---|
 | `collections` | For every scanned folder: the results, your decisions, small copies of the photos and the merged pictures |
 | `models`, `libraries` | What was downloaded |
-| `updates` | Newer versions of the program |
+| `updates` | Newer versions of the program, and what they need besides |
 | `app.log` | The log of the program |
 
 **To back up your decisions**, copy the folder `collections`. The file `review.jsonl` in each collection is the one with your decisions.
@@ -635,17 +636,29 @@ Everything is in one folder: on Windows the one that you chose in the installer,
 
 ### Updating
 
-Once a day, Keepers looks on its page on GitHub for a newer version. When there is one, the home page says **Keepers … is ready**:
+Once a day, Keepers looks on its page on GitHub for a newer version. When there is one, the home page says **Keepers … is available**, and how much will be downloaded:
 
-- **What’s new** lists the changes.
-- **Update** downloads the new version, usually about 7 MB, and opens Keepers again with it. That takes a few seconds, and there is no installer and no warning. The models, the scans and your decisions stay. If a scan is running, update after it has ended.
+- **What’s new** lists the changes. Those of all versions are in the [changelog](../CHANGELOG.md).
+- **Update** gets the new version with everything that it needs, such as another AI model. Only what is different from your version is downloaded, usually about 7 MB. There is no installer and no warning, and you never have to go back to the download page.
 - **Later** hides the line for a week.
 
-If the new version needs another AI model, Keepers downloads it by itself before it opens. If the new version does not open on your computer, the one before it opens instead, and the home page says so.
+While it is prepared, the line shows how far it is, and you can go on working in Keepers. **Stop** ends it. What was downloaded stays, and the next click on **Update** goes on from there, also after the connection was cut or the computer was turned off.
 
-At the bottom of the home page you see which version you have. **Updates**, next to it, looks for a new version now, or switches off looking for one. The list of programs in Windows and **About Keepers** on a Mac still show the version that you installed.
+When everything is there and was tried on your computer, the new version opens by itself, which takes a few seconds. If you went to another page meanwhile, Keepers does not interrupt you: the home page says **Keepers … is ready**, with the button **Open it now**, and otherwise it opens the next time. The models, the scans and your decisions stay. An update cannot begin, and a new version is not opened, while a scan is running.
 
-**From version 1.0**, which does not update itself, install the new version once by hand: on Windows, open the new `Keepers-Setup.exe` and choose the same folder. On a Mac, drag the new Keepers to Applications and replace the old one. The same is needed in the rare case that an update asks for a new installation; then the button is **Open the download page**.
+**If something goes wrong, nothing changes.** When a file does not arrive, there is not enough room, or the new version does not start on your computer, the home page says why, and you go on with the version that you have. If a version stops working later, the one before it opens instead.
+
+**To go back**, click **Updates** at the bottom of the home page, and then **Go back to …**. The scans and your decisions stay. The next new version is offered by itself. To get the same one again, click **Updates** and **Look now**. After a new version was opened for the second time, Keepers removes what only the older one needed. You can still go back, and Keepers downloads that part again. On a Mac there is no way back after an update that brought a new Keepers app.
+
+**Updates** also looks for a new version now, or switches off looking for one. The number of your version is next to it. The list of programs in Windows and **About Keepers** on a Mac can show an older number, the one that you installed.
+
+When a new version needs a newer Windows or macOS than the one that you have, the home page says so, and you go on with your version.
+
+**Folders that you scanned before.** A new version can find out more about photos than the one that scanned a folder. Then the folder says so on the home page, with the button **Scan again**. You can do that at any time or not at all. Your decisions stay.
+
+**On a Mac**, a new version can bring a new Keepers app. It takes the place of the old one in Applications the second time that you open the new version: the window closes and opens again within a few seconds. If macOS does not allow that, Keepers opens the new app from its own folder, and everything works the same.
+
+**From version 1.0**, which does not update itself, install the new version once by hand: on Windows, open the new `Keepers-Setup.exe` and choose the same folder. On a Mac, drag the new Keepers to Applications and replace the old one.
 
 ### Removing
 
@@ -662,6 +675,9 @@ Your photos are not touched, whichever you choose.
 | What happens | What to do |
 |---|---|
 | The download stopped | Open Keepers again, and it goes on from the same point. Check that there is enough free space |
+| An update did not work | You still have the version from before. Try again later: what was downloaded stays |
+| **Keepers … did not open on this computer** | You are back in the version before it. **Try again** gets the new one once more. A newer one is offered by itself |
+| A new version does not work well for you | **Updates**, at the bottom of the home page, and **Go back to …** |
 | **Folder not connected** | Connect the drive or the memory card. Your decisions are saved |
 | **The scan stopped because of a problem** | Click **Continue the scan**. If it happens again, look at `steps.log` in the folder of that collection |
 | **N files could not be read** | These files are damaged or empty. Try to copy them again from the card. Then use **Scan again** in the folder options |

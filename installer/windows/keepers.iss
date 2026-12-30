@@ -36,7 +36,8 @@ Name: desktop; Description: "Create a desktop shortcut"
 Type: filesandordirs; Name: "{app}\program"
 Type: filesandordirs; Name: "{app}\python"
 Type: filesandordirs; Name: "{app}\cache"
-Type: filesandordirs; Name: "{app}\updates"
+; In "updates" are also the libraries of a version that came as an update: what is still needed of it stays, and Keepers removes the rest
+Type: files; Name: "{app}\updates\state.json"
 
 [Files]
 Source: "{#Pack}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion

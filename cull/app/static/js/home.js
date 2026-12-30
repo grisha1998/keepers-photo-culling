@@ -1,7 +1,7 @@
 // The first page: the folders that were scanned, and opening another one.
-import {ask, count, dialog, el, fill, get, icon, lasts, num, pc, post, span, toast} from "./ui.js";
+import {ask, count, dialog, el, fill, get, icon, remaining, num, pc, post, span, toast} from "./ui.js";
 import {go} from "./main.js";
-import {about, offer, welcome} from "./update.js";
+import {about, leave, offer, welcome} from "./update.js";
 
 async function open(path) {
   try {
@@ -20,12 +20,12 @@ async function choose(button) {
 
 const STATE = {
   waiting: () => "Waiting for another scan to end", stopped: s => `Scan stopped${s.photos ? `. ${count(s.photos, "photo")} found so far` : ""}`, failed: () => "The scan stopped because of a problem", new: () => "Not scanned yet",
-  scanning: s => `Scanning, ${Math.round(100 * s.share)}%${s.left ? `. About ${lasts(s.left)} left` : ""}`,
+  scanning: s => `Scanning, ${Math.round(100 * s.share)}%${s.left ? `. ${remaining(s.left, true)}` : ""}`,
 };
-function card(p, again) {
+function card(p, redraw) {
   const s = p.scan, ready = p.photos && s.state === "ready", to = () => go(ready ? "library" : "scan", p.id);
   const cover = el(".cover", {}, ready ? p.cover.map(n => el("img", {src: `/img/${p.id}/thumb/${n}.jpg`, alt: "", loading: "lazy"})) : icon("folder", 40));
-  const more = el("button.plain.more", {title: "Rename or remove from the list", "aria-label": `More about ${p.title}`, onclick: e => { e.stopPropagation(); options(p, again); }}, icon("more", 18));
+  const more = el("button.plain.more", {title: "Rename or remove from the list", "aria-label": `More about ${p.title}`, onclick: e => { e.stopPropagation(); options(p, redraw); }}, icon("more", 18));
   const body = el(".about", {}, el("h2", {}, p.title), el("p.path", {title: p.source}, p.source));
   if (ready) {
     const all = p.done === p.scenes;
@@ -38,6 +38,7 @@ function card(p, again) {
     if (s.state === "scanning") body.append(el(".meter.go", {}, el("i", {style: {width: `${100 * s.share}%`}})));
     if (!p.online) body.append(el("p.dim", {}, "Folder not connected"));
   }
+  if (ready && p.behind && p.online && !p.finished) body.append(el("p.behind", {}, "This version finds out more than the one that scanned this folder. Your decisions stay.", el("button", {onclick: e => { e.stopPropagation(); again(p.id).catch(x => toast(x.message)); }}, "Scan again")));
   if (p.unread?.length) body.append(el("p.dim", {title: p.unread.slice(0, 20).join("\n")}, `${count(p.unread.length, "file")} could not be read and ${p.unread.length === 1 ? "is" : "are"} left alone`));
   const c = el("article.folder", {}, el("button.cardlink", {onclick: to, "aria-label": `Open ${p.title}`}), cover, body, more);
   return c;
@@ -67,12 +68,13 @@ export default async function home(root) {
     try { h = await get("/api/home"); } catch { timer = setTimeout(draw, 3000); return; }
     if (!live || pc.updating) return;
     if (!met) { met = true; welcome(h.update); }
-    const fresh = offer(h.update, again => again ? location.reload() : draw());
+    const fresh = offer(h.update, draw);
+    if (pc.updating) return;
     fill(foot, about(h.update, draw));
     cards.replaceChildren(...(fresh ? [fresh] : []), ...h.cards.map(c => el(".notice", {}, icon("card", 20), el("span", {}, `There is a memory card with photos in the computer: ${c.drive}`), el("button", {onclick: () => open(c.path)}, "Scan this card"))));
     list.replaceChildren(...(h.projects.length ? h.projects.map(p => card(p, draw)) : [el("p.dim", {}, "The folders that you scan appear here.")]));
-    timer = setTimeout(draw, h.update.looking || h.projects.some(p => ["scanning", "waiting"].includes(p.scan.state)) ? 2000 : 15000);
+    timer = setTimeout(draw, h.update.doing ? 700 : h.update.looking || h.projects.some(p => ["scanning", "waiting"].includes(p.scan.state)) ? 2000 : 15000);
   }
   await draw();
-  return {end() { live = false; clearTimeout(timer); }};
+  return {end() { live = false; clearTimeout(timer); leave(); }};
 }

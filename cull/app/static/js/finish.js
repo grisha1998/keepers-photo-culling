@@ -1,5 +1,5 @@
 // The last page: what to do with the kept photos and with the rejected ones, an exact summary, and only then doing it.
-import {$, ask, bytes, choice, count, dialog, el, fill, get, icon, lasts, num, pc, post, toast} from "./ui.js";
+import {$, ask, bytes, choice, count, dialog, el, fill, get, icon, remaining, num, pc, post, toast} from "./ui.js";
 import {asks, load, project} from "./store.js";
 import {go} from "./main.js";
 
@@ -106,7 +106,7 @@ export default async function finish(root, id) {
     if (!live) return;
     const phase = {copying: "Copying and checking", moving: "Moving", removing: "Removing the rejected photos", labelling: "Writing files for Lightroom"}[now.phase] || "Starting", left = now.share > .05 ? now.seconds * (1 - now.share) / now.share : null;
     if (now.over) return over(now);
-    fill(wrap, el("section.card.narrow", {}, el("h1", {}, phase), el(".progress", {}, el(".line", {}, el("strong", {}, `${num(now.files)} of ${files(now.of)}`), el("span", {}, `${Math.round(100 * now.share)}%`)), el(".meter.go", {role: "progressbar", "aria-valuenow": Math.round(100 * now.share), "aria-label": phase}, el("i", {style: {width: `${100 * now.share}%`}})), el("p.dim", {}, left ? `About ${lasts(left)} left` : "")),
+    fill(wrap, el("section.card.narrow", {}, el("h1", {}, phase), el(".progress", {}, el(".line", {}, el("strong", {}, `${num(now.files)} of ${files(now.of)}`), el("span", {}, `${Math.round(100 * now.share)}%`)), el(".meter.go", {role: "progressbar", "aria-valuenow": Math.round(100 * now.share), "aria-label": phase}, el("i", {style: {width: `${100 * now.share}%`}})), el("p.dim", {}, left ? remaining(left, true) : "")),
       el("p.dim", {}, "Do not disconnect the drives. If you stop, what was already done stays done, and you can go on later."), el(".actions", {}, el("button", {disabled: now.stopped, onclick: () => post(`/api/finish/${id}`, {stop: true}).catch(e => toast(e.message))}, now.stopped ? "Stopping…" : "Stop"))));
     timer = setTimeout(async () => { try { now = (await get(`/api/finish/${id}?now`)).now || now; } catch { /* the bar at the top says it */ } follow(now); }, 700);
   }

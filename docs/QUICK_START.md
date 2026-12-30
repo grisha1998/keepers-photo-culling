@@ -51,7 +51,7 @@ On **Finish**, choose where the kept photos go and what happens to the rejected 
 ## Good to know
 
 - Your photos never leave the computer. The internet is needed only for the first download and for updates.
-- When there is a new version, the home page says so. Click **Update**: Keepers opens again a few seconds later, and your scans and decisions stay.
+- When there is a new version, the home page says so. Click **Update** and go on working: Keepers gets everything that the new version needs, and opens it when it is ready. Your scans and decisions stay. [What changed in each version](../CHANGELOG.md)
 - Your decision always beats the program's, and a new scan does not erase it.
 - Keepers can be wrong. Look at the scenes marked **Close call**, and keep a backup before you delete anything for good.
 - Keepers is free and open source. Some of its AI models may be used only for personal, non-commercial purposes: [what that means](../THIRD_PARTY_NOTICES.md).

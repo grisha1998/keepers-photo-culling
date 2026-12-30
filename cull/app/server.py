@@ -47,15 +47,22 @@ class App:
         return self.scans.busy() or any(not f.over for f in self.finishes.values())
 
     def renew(self, body):
-        """What the page asks about updates: {"go"}: install the new version, {"look"}: look for one now, {"on"}: whether to look by itself, {"page"}: open the page with the installers."""
+        """What the page asks about updates: {"go"}: get the new version, {"stop"}: not now, {"open"}: open it, {"back"}: open the version before this one, {"look"}: look for one now, {"on"}: whether to look by itself."""
         if body.get("go") is True:
             if self.busy():
                 raise finish.No("Keepers is still working. Update when it has finished.")
             self.update.go()
         elif body.get("look") is True:
             self.update.look(now=True)
-        elif body.get("page") is True:
-            system.show(f"{update.PAGE}/latest")
+        elif body.get("stop") is True:
+            self.update.stop()
+        elif body.get("open") is True or body.get("back") is True:
+            if self.busy():
+                raise finish.No("Keepers is still working. Try again when it has finished.")
+            if body.get("back"):
+                self.update.back()                        # it says by itself whether there is something to open
+            else:
+                self.update.opening = self.update.ready
         elif body.get("on") in (True, False):
             place.choose(updates=body["on"])
         return self.update.state()
@@ -68,7 +75,7 @@ class App:
             info = p.info
             if info["hidden"]:
                 continue
-            row = dict(id=p.id, title=info["title"], later=later(p), source=info["source"], online=p.online, scan=self.scans.state(d))
+            row = dict(id=p.id, title=info["title"], later=later(p), source=info["source"], online=p.online, scan=self.scans.state(d), behind=cull.behind(d))
             if (f := d / "unread.json").exists():
                 row["unread"] = json.loads(f.read_text("utf-8"))
             if p.ready:
@@ -292,7 +299,6 @@ def main(args=None):
         app = App()
         for wait in (0.2, 0.5, 1, 2, 4, None):
             if system.there(a.port, place.HOME):          # already open: only bring up another window
-                update.good()
                 return None if a.no_window or a.shown else window(a.port)
             try:
                 server = Server(("127.0.0.1", a.port), handler(app, a.port))
@@ -311,21 +317,22 @@ def main(args=None):
     if not a.no_window and not a.shown:
         window(a.port)
     turn = 0
-    while app.silent < IDLE_CHECKS and not app.closed and (not app.update.ready or app.busy()):      # counts checks, not hours, so waking from sleep does not close it
+    while app.silent < IDLE_CHECKS and not app.closed and (not app.update.opening or app.busy()):      # counts checks, not hours, so waking from sleep does not close it
         time.sleep(0.5)
         turn += 1
         if turn % 30:
             continue
-        app.silent = 0 if a.no_window or app.busy() else app.silent + 1
+        app.silent = 0 if a.no_window or app.busy() or app.update.doing else app.silent + 1
         app.update.look()                                 # once a day, for a window that stays open
     app.scans.end()
     app.finder.end()
-    if app.update.ready:
+    app.update.stop()
+    if app.update.opening:
         time.sleep(1)                                     # the page sees that it is over, and waits for the new version
     server.shutdown()
     server.server_close()
     logging.info("closed")
-    if app.update.ready:
+    if app.update.opening:
         update.again(a.port, not a.no_window)
 
 

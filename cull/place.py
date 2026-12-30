@@ -23,7 +23,7 @@ def note(file):
 ROOT = pathlib.Path(__file__).resolve().parents[1]         # the program
 HOME = pathlib.Path(os.environ.get("KEEPERS_HOME") or ROOT)  # what it keeps on this computer: models, tools and collections; an installed program has them beside it
 MODELS, COLLECTIONS = HOME / "models", HOME / "collections"
-TOOLS = pathlib.Path(os.environ.get("KEEPERS_BASE") or ROOT) / "tools"       # an update (cull/app/update.py) uses those of the program that was installed
+TOOLS = pathlib.Path(os.environ.get("KEEPERS_BASE") or ROOT) / "tools"       # those that were installed; for a version that needs another ExifTool, first.py says where it is
 MAIN = HOME / "cull/data"                                 # the first collection, from before there were others
 DATA = pathlib.Path(os.environ.get("CULL_DATA") or MAIN)
 CACHE = HOME / "cull/cache" if DATA == MAIN else DATA / "cache"

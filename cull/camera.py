@@ -17,7 +17,7 @@ import system
 
 def exiftool():
     """How ExifTool is started: the one that comes with the program, or one that is installed on the computer."""
-    places = [os.environ.get("KEEPERS_EXIFTOOL", "none"), place.TOOLS / "exiftool/exiftool.exe", place.TOOLS / "hugin/app/Hugin/bin/exiftool.exe"] if system.WINDOWS else [place.TOOLS / "exiftool/exiftool"]
+    places = [os.environ.get("KEEPERS_EXIFTOOL", "none"), place.TOOLS / "exiftool/exiftool.exe", place.TOOLS / "hugin/app/Hugin/bin/exiftool.exe"] if system.WINDOWS else [os.environ.get("KEEPERS_EXIFTOOL", "none"), place.TOOLS / "exiftool/exiftool"]
     here = next((str(f) for f in places if pathlib.Path(f).exists()), None)
     return [*([] if system.WINDOWS else ["/usr/bin/perl"]), here] if here else ["exiftool"]
 

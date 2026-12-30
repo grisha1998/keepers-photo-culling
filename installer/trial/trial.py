@@ -3,7 +3,8 @@ usage: trial.py photos FOLDER       downloads seven photos and makes scenes of t
                                     When Wikimedia refuses many downloads in a row, keep them as trial-photos.tar in a release named "trial": the workflow takes that one first
        trial.py setup PORT          starts the download of the models, and waits until the program is open
        trial.py scan PORT FOLDER    scans the folder and prints how long each step took and what was decided
-       trial.py update PORT         installs the update that is offered (KEEPERS_UPDATES says where), and waits until the program is open again"""
+       trial.py update PORT         installs the update that is offered (KEEPERS_UPDATES says where), and waits until the program is open again
+       trial.py back PORT           goes back to the version before it"""
 import datetime
 import json
 import pathlib
@@ -101,10 +102,39 @@ def setup(port):
 
 
 def update(port):
+    """Versions before 1.3 open the new one right after the code is there, and it gets the rest on its own page. Later ones get all of it first, while they stay open."""
     talk(port, "/api/update", dict(look=True))
     s, scans = talk(port, "/api/update"), len(talk(port, "/api/home")["projects"])
     print(s)
     talk(port, "/api/update", dict(go=True))
+    begun, said = time.time(), None
+    while time.time() - begun < 1500:
+        time.sleep(0.5)
+        try:
+            now, u = talk(port, "/api/ping"), {}
+            if now["build"] != s["new"]["version"]:
+                u = talk(port, "/api/update")
+        except (OSError, ValueError):
+            continue
+        doing = u.get("doing") or {}
+        line = (now["build"], now.get("setup"), doing.get("step") or (now["steps"][now["step"]] if now.get("setup") else None), u.get("ready"))
+        if line != said:
+            said = line
+            print(f"{time.time() - begun:5.0f} s  {line}", flush=True)
+        if u.get("error") or now.get("error"):
+            raise SystemExit(u.get("error") or now["error"])
+        if u.get("ready") and "doing" in u:
+            talk(port, "/api/update", dict(open=True))
+        if now["build"] == s["new"]["version"] and not now.get("setup"):
+            print(f"{s['build']} became {now['build']} after {time.time() - begun:.0f} s")
+            assert len(talk(port, "/api/home")["projects"]) == scans
+            return
+    raise SystemExit(f"it is still {talk(port, '/api/ping')}")
+
+
+def back(port):
+    s = talk(port, "/api/update")
+    talk(port, "/api/update", dict(back=True))
     begun = time.time()
     while time.time() - begun < 120:
         time.sleep(0.5)
@@ -112,10 +142,9 @@ def update(port):
             now = talk(port, "/api/ping")
         except (OSError, ValueError):
             continue
-        if now["build"] == s["new"]["version"]:
-            print(f"{s['build']} became {now['build']} after {time.time() - begun:.0f} s")
-            assert now.get("setup") or len(talk(port, "/api/home")["projects"]) == scans
-            return
+        if now["build"] == s["before"]:
+            assert not now.get("setup"), now
+            return print(f"{s['build']} went back to {now['build']} after {time.time() - begun:.0f} s")
     raise SystemExit(f"it is still {talk(port, '/api/ping')}")
 
 
@@ -146,4 +175,4 @@ def scan(port, folder):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    {"photos": lambda to: photos(pathlib.Path(to)), "setup": lambda port: setup(int(port)), "update": lambda port: update(int(port)), "scan": lambda port, folder: scan(int(port), pathlib.Path(folder).resolve())}[what](*rest)
+    {"photos": lambda to: photos(pathlib.Path(to)), "setup": lambda port: setup(int(port)), "update": lambda port: update(int(port)), "back": lambda port: back(int(port)), "scan": lambda port, folder: scan(int(port), pathlib.Path(folder).resolve())}[what](*rest)

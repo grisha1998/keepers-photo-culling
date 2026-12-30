@@ -1,5 +1,5 @@
 # Makes Keepers.dmg on a Mac of GitHub, and tries it there from beginning to end with photos that are free for all. Runs only for a tag that begins with "mac-":
-# it takes about half an hour.
+# it takes about three quarters of an hour.
 name: Mac
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - name: Make the program and the disk image
@@ -59,10 +59,10 @@ jobs:
           export PYTHONPATH="$HOME/Keepers trial/libraries" PYTHONDONTWRITEBYTECODE=1; py=/Applications/Keepers.app/Contents/Resources/python/bin/python3
           cp -cRn "$HOME/Keepers trial/models/." models/ || true
           mkdir -p tools; ln -s /Applications/Keepers.app/Contents/Resources/program/tools/exiftool tools/exiftool
-          for t in test_cull test_measures test_sets test_finding test_tool test_amount; do (cd cull; $py -X utf8 -m unittest $t > ../trial/$t.log 2>&1; echo "$t: $(tail -3 ../trial/$t.log | tr '\n' ' ')") & done
-          for t in test_app test_first test_update; do (cd cull/app; $py -X utf8 -m unittest $t > ../../trial/$t.log 2>&1; echo "$t: $(tail -3 ../../trial/$t.log | tr '\n' ' ')") & done; wait
+          for t in test_cull test_measures test_sets test_finding test_tool test_amount; do (cd cull; $py -X utf8 -m unittest $t > ../trial/$t.log 2>&1 || touch ../trial/failed; echo "$t: $(tail -3 ../trial/$t.log | tr '\n' ' ')") & done
+          for t in test_app test_first test_update; do (cd cull/app; $py -X utf8 -m unittest $t > ../../trial/$t.log 2>&1 || touch ../../trial/failed; echo "$t: $(tail -3 ../../trial/$t.log | tr '\n' ' ')") & done; wait
           grep -h -A14 "^ERROR:\|^FAIL:" trial/test_*.log || true
-          codesign --verify --strict --verbose=4 /Applications/Keepers.app 2>&1 | tail -5
+          codesign --verify --strict /Applications/Keepers.app && [ ! -e trial/failed ]
       - name: The Trash
         if: always()
         run: |
@@ -70,7 +70,7 @@ jobs:
           PYTHONPATH="$HOME/Keepers trial/libraries:$PWD/.." /Applications/Keepers.app/Contents/Resources/python/bin/python3 -B -X utf8 -c "
           import pathlib, bins
           f = pathlib.Path.home() / 'Desktop/to the trash.txt'
-          print(bins.bin_of(f)); print(bins.recycle([f])); print('still there:', f.exists())"
+          print(bins.bin_of(f)); print(bins.recycle([f])); print('still there:', f.exists()); assert not f.exists()"
           ls "$HOME/.Trash" || true
       - name: A whole scan
         if: always()
@@ -79,26 +79,17 @@ jobs:
           py=/Applications/Keepers.app/Contents/Resources/python/bin/python3; export PYTHONPATH="$HOME/Keepers trial/libraries"
           if gh release download trial -p trial-photos.tar; then mkdir "$HOME/Pictures/Trial photos"; tar -xf trial-photos.tar -C "$HOME/Pictures/Trial photos"
           else $py -B installer/trial/trial.py photos "$HOME/Pictures/Trial photos"; fi
-          $py -B installer/trial/trial.py scan 8377 "$HOME/Pictures/Trial photos" || true
+          $py -B installer/trial/trial.py scan 8377 "$HOME/Pictures/Trial photos" || touch trial/scan-failed
           c=$(ls -d "$HOME/Keepers trial/collections/"*/ | head -1); cat "$c/steps.log"; tail -n 25 "$c/logs/"*.log | cut -c1-400
           mkdir trial/results; cp "$c"/*.json "$c"/*.jsonl "$c"/*.npz trial/results/ || true
           pkill -x Keepers; sleep 2; nohup env KEEPERS_HOME="$HOME/Keepers trial" KEEPERS_PICTURE="$PWD/trial/window.png" /Applications/Keepers.app/Contents/MacOS/Keepers >> trial/window.log 2>&1 &
           sleep 14; screencapture -x trial/screen-home.png || true
           osascript -e 'tell application "System Events" to click at {516, 293}' > /dev/null || true; sleep 4; screencapture -x trial/screen-choose.png || true
-      - name: An update
+          [ ! -e trial/scan-failed ]
+      - name: An update in which everything is different
         if: always()
-        run: |
-          app=/Applications/Keepers.app; py=$app/Contents/Resources/python/bin/python3; home="$HOME/Keepers trial"; close() { pkill -x Keepers || true; curl -s -X POST -H "X-Keepers: 1" -d "{}" http://127.0.0.1:8377/api/close || true; sleep 4; }
-          open_() { nohup env KEEPERS_HOME="$home" KEEPERS_UPDATES=http://127.0.0.1:9100 KEEPERS_PICTURE="$PWD/trial/$1.png" $app/Contents/MacOS/Keepers >> trial/window.log 2>&1 & sleep 14; curl -s http://127.0.0.1:8377/api/ping | head -c 120; echo; }
-          $py -B -X utf8 installer/pack.py update trial/update 9.9.9; rm -rf trial/update/update
-          (cd trial/update; nohup $py -B -m http.server 9100 --bind 127.0.0.1 > /dev/null 2>&1 &)
-          close; open_ window-offer
-          $py -B installer/trial/trial.py update 8377
-          sleep 25; cp trial/window-offer.png trial/window-updated.png; pgrep -fl start.py; cat "$home/updates/state.json"; echo
-          codesign --verify --strict --verbose=4 $app 2>&1 | tail -5
-          close; open_ window-again
-          echo "import a_library_that_is_not_there" > "$home/updates/9.9.9/cull/app/first.py"
-          close; open_ window-back; codesign --verify --strict $app && echo "still sealed after the update"; cat "$home/updates/state.json"; echo; tail -n 40 "$home/app.log"; rm -f trial/update/*.zip
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: bash installer/trial/updates.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: trial, path: trial, retention-days: 5}

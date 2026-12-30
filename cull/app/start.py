@@ -76,9 +76,25 @@ if __name__ == "__main__" and INSTALLED:
         sys.exit()
 
 os.environ["PYTHONPYCACHEPREFIX"] = sys.pycache_prefix = str(HOME / "cache/python")       # nothing is written beside the program: on a Mac that would break its signature
-os.environ["PYTHONPATH"] = str(HOME / "libraries")
-sys.path[:0] = [str(HERE), str(HERE.parent), str(HOME / "libraries")]
+sys.path[:0] = [str(HERE), str(HERE.parent)]
 import system
+
+
+def hand_over(first, a, *more):
+    """This version needs another Python than the one that was installed: it goes on in that one. This one looks on until it is open, because one that ends without a word would not be missed."""
+    p = system.launch([first.python(quiet=True), "-X", "utf8", str(HERE / "start.py"), "--port", str(a.port), *(["--no-window"] if a.no_window else []), *(["--shown"] if a.shown else []), *more], drop=("PYTHONPATH", "KEEPERS_OPENED"))
+    for turn in range(600):
+        time.sleep(0.2)
+        if p.poll() is not None:
+            return back(*more) if p.returncode else None
+        if turn % 10 == 9 and system.there(a.port, HOME):      # seldom: asking takes the port for a moment
+            return
+
+
+def back(*words):
+    """This version does not open: the one before it is opened, by the program that was installed."""
+    state(bad=[*state().get("bad", []), (ROOT / "version.txt").read_text("utf-8").strip()], tries=0)
+    system.launch([*system.installed(), *sys.argv[1:], *words], drop=("KEEPERS_BASE", "KEEPERS_EXIFTOOL", "KEEPERS_OPENED", "PYTHONPATH"))
 
 
 def close(port):
@@ -108,17 +124,31 @@ def main():
     logging.basicConfig(filename=HOME / "app.log", level=logging.INFO, format="%(asctime)s %(message)s", encoding="utf-8")
     import first
     import update
-    first.exiftool()
+    if first.other():
+        return hand_over(first, a)
+    if first.window_waits() and not a.no_window and system.there(a.port, HOME) is None:      # and not while a scan goes on in the old one
+        update.tidy()                                     # before it: which models the older app used is written only in that app
+        return first.renew_window()
     show = lambda: None if a.no_window or a.shown else system.window(f"http://127.0.0.1:{a.port}/")
     more = ["--shown"] if a.shown else []
     if not first.ready():
         if system.there(a.port, HOME):
-            update.good()
             return show()
-        if not first.main(a.port, show, update.good):
+        over = first.main(a.port, show, lambda: update.good(whole=False))
+        if over == "back":
+            return back(*([] if a.no_window else ["--shown"]))
+        if not over:
             return
-        importlib.invalidate_caches()
+        if first.other():
+            return hand_over(first, a, "--shown")
+        importlib.invalidate_caches()                     # Python remembers that the folder was not there a minute ago
         more = ["--shown"]
+    if system.there(a.port, HOME) is None:                # and not while another one is open, which may be getting an update
+        update.tidy()
+        update.renew_icon()
+    first.exiftool()
+    os.environ["PYTHONPATH"] = str(first.libraries(first.was()["kind"]))
+    sys.path.insert(2, os.environ["PYTHONPATH"])
     import server
     server.main(["--port", str(a.port), *(["--no-window"] if a.no_window else []), *more])
 

@@ -1,5 +1,36 @@
 # Changelog
 
+Everything that changed in Keepers, version by version, the newest first. The number of your version is at the bottom of the home page.
+
+| Version | Date | In short | Folders that you scanned before |
+|---|---|---|---|
+| [1.3.0](#130-30-december-2026) | 30 December 2026 | Updates bring everything that a new version needs, and there is a way back | Nothing to do |
+| [1.2.0](#120-29-december-2026) | 29 December 2026 | A slider sets how many photos are kept | Nothing to do |
+| [1.1.0](#110-29-december-2026) | 29 December 2026 | Landscapes are really sorted out, every flaw has a price, and Keepers updates itself | **Scan again** measures what is new. Your decisions stay |
+| [1.0.1](#101-29-december-2026) | 29 December 2026 | Scans that stopped are repaired, 1,002 bird species, and a full user guide | **Scan again** puts photos of different days in order, and names birds better |
+| [1.0.0](#100-29-december-2026) | 29 December 2026 | The first version | |
+
+**How to get the newest version:** from 1.1.0 on, click **Update** on the home page. From 1.0, install it once by hand. [More about updating](docs/USER_GUIDE.md#15-updating-and-removing)
+
+## 1.3.0 (30 December 2026)
+
+**Updates that bring everything**
+
+- One click on **Update** now brings whatever a new version needs: new models, new libraries, another Python, and on a Mac also a new Keepers.app. You never have to go back to the download page.
+- Only what changed is downloaded, and Keepers says how much it is before you click.
+- The new version is prepared while you go on working. You see how far it is, you can stop it, and it goes on from there the next time, also after the connection was cut or the computer was turned off.
+- The new version takes over only when all of it is there and was tried on your computer. If anything goes wrong, nothing changes.
+- New under **Updates**, at the bottom of the home page: go back to the version before.
+- When a new version needs a newer Windows or macOS than yours, Keepers says so and stays as it is.
+
+**Folders that were scanned before**
+
+- When a new version finds out more about photos than the one that scanned a folder, the folder says so and offers a second scan. Your decisions stay.
+
+**Fixed**
+
+- After a version that did not open on a computer, the home page did not offer the next one. Now it does, and **Try again** gets the same one once more.
+
 ## 1.2.0 (29 December 2026)
 
 **How many to keep**

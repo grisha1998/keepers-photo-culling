@@ -54,9 +54,10 @@ export function span(a, b) {
   const [x, y] = [when(a), when(b)], f = (d, o) => d.toLocaleDateString("en-GB", o), full = {day: "numeric", month: "short", year: "numeric"};
   return `${f(x, x.getFullYear() !== y.getFullYear() ? full : x.getMonth() !== y.getMonth() ? {day: "numeric", month: "short"} : {day: "numeric"})} – ${f(y, full)}`;
 }
-export function lasts(seconds) {
-  const m = Math.round(seconds / 60);
-  return seconds < 50 ? "less than a minute" : m < 60 ? count(m, "minute") : `${Math.floor(m / 60)} h ${m % 60} min`;
+/** "about 5 minutes left", also at the beginning of a sentence. */
+export function remaining(seconds, begins = false) {
+  const m = Math.round(seconds / 60), text = seconds < 50 ? "less than a minute left" : `about ${m < 60 ? count(m, "minute") : `${Math.floor(m / 60)} h ${m % 60} min`} left`;
+  return begins ? text[0].toUpperCase() + text.slice(1) : text;
 }
 
 // ---------- the server

@@ -50,6 +50,10 @@ AFTER = {"app/previews.py": ["meta.py"], "measure.py": ["meta.py"], "people.py":
 GRAPHICS = {"measure.py", "people.py", "persons.py", "depth.py", "species.py", "horizon.py", "things.py", "embed.py", "embed.py dino", "finegrain.py"}      # work on the graphics card, one at a time
 
 
+MEASURES = 2                                                             # goes up when a version finds out something that folders which were scanned before do not have. A step that measures
+                                                                         # differently writes to a file with a new name, so that a second scan measures again; 2: horizon.py
+
+
 WRITING = threading.Lock()                                               # two notes at once: the second one must see the first
 
 
@@ -80,6 +84,12 @@ def named(source):
     """A name for a folder of photos. The camera's own folder names say nothing, so the folder above them is taken."""
     dull = lambda n: not n or n.lower() == "dcim" or re.fullmatch(r"\d{3}[A-Z0-9_]{5}", n)
     return next((p.name for p in (source, *source.parents) if not dull(p.name)), f"Card {source.drive}" if source.drive else "Photos")
+
+
+def behind(data):
+    """Whether this collection was scanned by a version that found out less than this one, so that a second scan is worth it."""
+    done = place.note(data / "scan.json").get("measures") or (2 if (data / "horizon.jsonl").exists() else 1)
+    return (data / "catalog.json").exists() and done < MEASURES
 
 
 def scanned(data):

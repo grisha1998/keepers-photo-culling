@@ -1,5 +1,5 @@
 // The scan: how far it is, and stopping or starting it.
-import {count, el, get, icon, lasts, post, toast} from "./ui.js";
+import {count, el, get, icon, remaining, post, toast} from "./ui.js";
 import {forget} from "./store.js";
 import {go} from "./main.js";
 
@@ -20,7 +20,7 @@ export default async function scan(root, id) {
     box.replaceChildren(...[el("h1", {}, s.title), el("p.path", {}, s.source),
       el(".progress", {}, el(".line", {}, el("strong", {}, head), el("span", {}, s.state === "scanning" ? `${Math.round(100 * s.share)}%` : "")),
         el(".meter.go", {role: "progressbar", "aria-valuenow": Math.round(100 * (s.share || 0)), "aria-label": "Scan"}, el("i", {style: {width: `${done ? 100 : 100 * (s.share || 0)}%`}})),
-        el("p.dim", {}, [s.photos ? count(s.photos, "photo") : null, s.state === "scanning" ? (s.left ? `about ${lasts(s.left)} left` : "working out how long it will take") : null].filter(Boolean).join(" · "))),
+        el("p.dim", {}, [s.photos ? count(s.photos, "photo") : null, s.state === "scanning" ? (s.left ? remaining(s.left) : "working out how long it will take") : null].filter(Boolean).join(" · "))),
       s.error ? el(".problem", {}, icon("warn", 18), el("span", {}, s.error)) : null,
       el("ol.steps", {}, titles.map((t, i) => {
         const state = done || i < now ? "done" : i === now && s.state === "scanning" ? "now" : "next";

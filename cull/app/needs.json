@@ -1,5 +1,36 @@
 {
  "python": "3.14",
+ "parts": {
+  "windows": {
+   "python": {
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+    "size": 23771439,
+    "sha256": "2f672c11688b2da2978d8cdad544ae6b8260e015a913f0890b57855da0d7a69d"
+   },
+   "exiftool": {
+    "url": "https://sourceforge.net/projects/exiftool/files/exiftool-13.71_64.zip/download",
+    "size": 11305215,
+    "sha256": "5f3fbd6803f8e5850aa7c998e3d482b7c3cd6bd2729d642cfa3d7fd85953bd09"
+   }
+  },
+  "mac": {
+   "python": {
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-apple-darwin-install_only_stripped.tar.gz",
+    "size": 24151264,
+    "sha256": "31560ea435133f1f81691492e56a84471e618ce242a835eb87e24c79c57c993c"
+   },
+   "exiftool": {
+    "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.71.tar.gz/download",
+    "size": 8079958,
+    "sha256": "1311af6c025f3bb998a73c874a29df5684e99b2aa2f6c6cac975fa5d287bff85"
+   },
+   "window": 1
+  }
+ },
+ "least": {
+  "windows": "10.0.17763",
+  "mac": "15.0"
+ },
  "libraries": {
   "nvidia": [
    {

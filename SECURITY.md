@@ -11,7 +11,7 @@
 
 - The window talks to a server that listens only on `127.0.0.1`, inside your computer. It checks that each request comes from its own page, so other websites that you visit cannot use it.
 - Photos are moved or deleted only by the Finish page, after you confirmed the exact list.
-- An update is downloaded only when you click **Update**, only over HTTPS from the releases of this repository, and it is checked against its fingerprint. It is not signed: like the installers, it is as safe as the GitHub account of this project.
+- An update is downloaded only when you click **Update**. The program comes over HTTPS from the releases of this repository, and what it needs besides (libraries, models, Python, ExifTool) from the same publishers as at the first opening. Every file is checked against its fingerprint, and the new version takes over only after it was tried. It is not signed: like the installers, it is as safe as the GitHub account of this project.
 - The installers are not signed. Get them only from the [releases page](https://github.com/grisha1998/keepers-photo-culling/releases) of this repository. The release notes contain their SHA-256 fingerprints.
 
 ## Reporting a weakness

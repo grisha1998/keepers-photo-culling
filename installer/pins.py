@@ -133,8 +133,13 @@ if __name__ == "__main__":
     v = versions()
     with cf.ThreadPoolExecutor(12) as pool:
         libraries = {kind: list(pool.map(lambda n: wheel(n, kind, v[n]), LIBRARIES + more)) for kind, more in ONLY.items()}
-    needs = dict(python="3.14", libraries=libraries, models=models())
-    (ROOT / "cull/app/needs.json").write_text(json.dumps(needs, indent=1), "utf-8")
+    file = ROOT / "cull/app/needs.json"
+    had = json.loads(file.read_text("utf-8"))              # Python, ExifTool, the number of the window and the oldest systems are written there by hand
+    needs = had | dict(libraries=libraries, models=models())
+    old, new = ({m["to"]: m.get("sum") or m.get("sha256") or m["take"] for m in n["models"]} for n in (had, needs))
+    if changed := [k for k in new if k in old and new[k] != old[k]]:
+        raise SystemExit(f"{', '.join(changed)}: a model that changes needs a new name, or an installed Keepers takes the one it has for the new one")
+    file.write_text(json.dumps(needs, indent=1), "utf-8")
     for kind, files in libraries.items():
         print(f"{kind}: {len(files)} libraries, {sum(f['size'] for f in files) / 1e9:.2f} GB")
     for m in needs["models"]:
